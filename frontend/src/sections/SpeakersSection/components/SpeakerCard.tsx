@@ -93,7 +93,7 @@ export const SpeakerCard = (props: SpeakerCardProps) => {
               ref={tagRef}
               className="pointer-events-none absolute bottom-[15.3846px] left-1/2 z-[10] flex h-[34.6154px] items-center justify-center rounded-[19.2308px] border-2 border-solid border-suvakta-900 bg-[#EE7A43] px-[11.5385px] text-white md:bottom-[14.2222px] md:h-8 md:px-[10.6667px] md:rounded-[17.7778px]"
             >
-              <span className="font-bold">{props.speakerName}</span>
+              <span className="font-bold whitespace-nowrap">{props.speakerName}</span>
             </div>
           </div>
         </div>

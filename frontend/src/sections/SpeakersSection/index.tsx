@@ -81,7 +81,7 @@ export const SpeakersSection = () => {
               <SpeakerCard
                 category="MUN Co Ordinator"
                 imageUrl="https://i.ibb.co/ksxVVC4C/Chat-GPT-Image-Aug-31-2026-02-43-58-PM.png"
-                speakerName="Ms. Aishee Majumdar"
+                speakerName="Aishee Majumder"
                 description={
                   <>
                     Aims to make MUNs appear non-intimidating for beginners, provide quality training and geopolitics sessions and also believes she has an amazing music taste.

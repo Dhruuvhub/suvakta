@@ -80,7 +80,7 @@ async function request<T = unknown>(
     data = await res.json();
   } catch {
     // Fallback if the backend returns an HTML page (like a 413 Payload Too Large default response)
-    const textData = await res.text().catch(() => "");
+    await res.text().catch(() => "");
     data = { error: res.ok ? "Failed to parse response" : "Server returned an invalid response. The payload might be too large." };
   }
 

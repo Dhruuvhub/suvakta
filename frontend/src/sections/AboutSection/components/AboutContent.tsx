@@ -7,8 +7,8 @@ export const AboutContent = () => {
   return (
     <div className="section-copy relative z-10 flex w-full max-w-[min(100%,19.4rem)] flex-col items-center gap-y-[clamp(1.25rem,5vw,1.9rem)] px-2 pt-4 text-center md:max-w-[520px] md:gap-y-[28.4444px] md:pt-[14.2222px]">
       <h2 className="flex flex-col items-center gap-3 text-center font-sugar_peachy text-[clamp(1.4rem,5vw,2rem)] leading-[1.2] md:gap-4 md:text-[2.2rem] md:leading-[1.15]">
-        <span>Miranda&apos;s annual flagship conference is back</span>
-        <span className="relative rotate-[-2deg] rounded-[5px] border border-suvakta-900 bg-suvakta-500 px-4 py-2 text-white shadow-[rgba(255,255,255,0.15)_0px_3px_0px_0px] text-[clamp(1.6rem,6vw,2.4rem)] leading-none md:rotate-[-1deg] md:px-5 md:py-3 md:text-[2.8rem]">
+        <span className="font-dm-sans tracking-wide">Miranda&apos;s annual flagship conference is back</span>
+        <span className="relative rotate-[-2deg] rounded-[5px] border border-suvakta-900 bg-suvakta-500 px-4 py-2 text-white shadow-[rgba(255,255,255,0.15)_0px_3px_0px_0px] text-[clamp(1.6rem,6vw,2.4rem)] leading-none font-league-spartan md:rotate-[-1deg] md:px-5 md:py-3 md:text-[2.8rem]">
           SAMANJASYA
         </span>
       </h2>

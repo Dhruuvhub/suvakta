@@ -12,7 +12,7 @@ export const Navbar = () => {
       >
         <div className="section-container section-copy relative h-full">
           <div className="relative flex h-full items-center">
-            <div className="relative z-10 flex items-center gap-2">
+            <div className="relative z-10 flex items-center gap-2 -ml-4 md:-ml-8">
               <MobileNav />
               <NavLinks />
             </div>

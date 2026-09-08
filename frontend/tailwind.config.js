@@ -90,6 +90,24 @@ module.exports = {
           "Segoe UI Symbol",
           "Noto Color Emoji",
         ],
+        montserrat: [
+          "Montserrat",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        "league-spartan": [
+          '"League Spartan"',
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        "dm-sans": [
+          '"DM Sans"',
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       keyframes: {
         "accordion-down": {

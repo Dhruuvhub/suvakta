@@ -1,18 +1,22 @@
 import { liquidMetalFragmentShader, ShaderMount } from "@paper-design/shaders";
 import { Sparkles } from "lucide-react";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, ReactNode } from "react";
 
 interface LiquidMetalButtonProps {
   label?: string;
   onClick?: () => void;
   viewMode?: "text" | "icon";
+  className?: string;
+  icon?: ReactNode;
 }
 
 export function LiquidMetalButton({
   label = "Get Started",
   onClick,
   viewMode = "text",
+  className = "",
+  icon = <Sparkles size={16} style={{ color: "#1A1A1A", filter: "drop-shadow(0px 1px 1px rgba(255, 255, 255, 0.5))", transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)", transform: "scale(1)" }} />,
 }: LiquidMetalButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
@@ -159,7 +163,7 @@ export function LiquidMetalButton({
   };
 
   return (
-    <div className="relative inline-block">
+    <div className={`relative inline-block ${className}`}>
       <div
         style={{
           perspective: "1000px",
@@ -196,17 +200,7 @@ export function LiquidMetalButton({
               pointerEvents: "none",
             }}
           >
-            {viewMode === "icon" && (
-              <Sparkles
-                size={16}
-                style={{
-                  color: "#1A1A1A",
-                  filter: "drop-shadow(0px 1px 1px rgba(255, 255, 255, 0.5))",
-                  transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                  transform: "scale(1)",
-                }}
-              />
-            )}
+            {viewMode === "icon" && icon}
             {viewMode === "text" && (
               <span
                 style={{

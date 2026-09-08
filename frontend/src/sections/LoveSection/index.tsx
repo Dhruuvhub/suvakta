@@ -40,7 +40,7 @@ export const LoveSection = () => {
           <LoveHeading />
         </div>
         <div className="relative z-[1] -mt-[clamp(8rem,25vw,14rem)] md:-mt-[220px]">
-          {cards.map((card, index) => (
+          {cards.map((card) => (
             <div
               key={card.imageUrl}
               className="sticky top-0 flex w-full flex-col items-center justify-center pt-[clamp(12rem,35vw,18rem)] md:pt-[277.778px]"

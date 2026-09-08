@@ -3,7 +3,7 @@ import { FaqList } from "@/sections/FaqSection/components/FaqList";
 
 export const FaqSection = () => {
   return (
-    <section className="section-copy relative bg-suvakta-50 pb-4 md:pb-[142.222px]">
+    <section className="section-copy relative overflow-hidden bg-suvakta-50 pb-4 md:pb-[142.222px]">
       <div className="section-container">
         <div className="flex justify-center pb-[clamp(2rem,8vw,3.8rem)] md:pb-[56.8889px]">
           <h2 className="flex max-w-[min(100%,30rem)] flex-col items-center gap-2 text-center font-quicksand text-[clamp(2rem,8vw,3.5rem)] font-bold leading-[1.1] text-suvakta-900 md:max-w-none md:flex-row md:gap-x-4 md:gap-y-4 md:text-start md:text-[72px] md:leading-[1.1]">

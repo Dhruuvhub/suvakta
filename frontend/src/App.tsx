@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ScrollManager } from "@/components/ScrollManager";
 import { ErrorBoundary } from "@/components/ErrorBoundary";

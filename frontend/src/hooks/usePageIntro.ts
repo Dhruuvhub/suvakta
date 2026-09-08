@@ -357,6 +357,20 @@ export function usePageIntro(lenis?: Lenis | null) {
         tl.to({}, { duration: 2.5 }, "sun+=0.45");
       }
 
+      // Wait for the page to fully load (images, etc) before proceeding
+      tl.add(() => {
+        if (document.readyState !== "complete") {
+          tl.pause();
+          window.addEventListener(
+            "load",
+            () => {
+              tl.play();
+            },
+            { once: true }
+          );
+        }
+      });
+
       // ——— Phase 3: slide up while typing the final date ———
       tl.addLabel("fly");
 

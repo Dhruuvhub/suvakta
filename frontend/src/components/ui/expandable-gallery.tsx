@@ -15,10 +15,10 @@ const PHOTOS = [
     id: "photo-2",
     src: "./assets/gallery/gallery-2.webp",
     alt: "Speaker at Miranda House podium",
-    rotation: -3,
+    rotation: 0,
     x: -10,
     y: -15,
-    zIndex: 20,
+    zIndex: 30,
   },
   {
     id: "photo-3",
@@ -27,7 +27,7 @@ const PHOTOS = [
     rotation: 12,
     x: 75,
     y: 5,
-    zIndex: 30,
+    zIndex: 20,
   },
 ];
 

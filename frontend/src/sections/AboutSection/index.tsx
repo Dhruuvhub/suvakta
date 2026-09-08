@@ -12,7 +12,7 @@ export const AboutSection = () => {
         <div className="relative flex h-[clamp(4.5rem,14vw,6.25rem)] justify-center" />
         <div
           id="about-blue-card"
-          className="relative z-[1] flex w-full flex-col items-center justify-center overflow-hidden bg-suvakta-600 py-[clamp(3rem,12vw,6.25rem)] text-white shadow-[rgba(0,0,0,0.15)_0px_7.69231px_0px_0px] md:min-h-[480px] md:py-[48px] md:shadow-[rgba(0,0,0,0.15)_0px_7.11111px_0px_0px]"
+          className="relative z-[1] flex w-full flex-col items-center justify-center overflow-hidden bg-suvakta-600 py-[65vw] text-white shadow-[rgba(0,0,0,0.15)_0px_7.69231px_0px_0px] sm:py-[45vw] md:min-h-[480px] md:py-[48px] md:shadow-[rgba(0,0,0,0.15)_0px_7.11111px_0px_0px]"
         >
           <DecorativeImageBurst
             images={[
