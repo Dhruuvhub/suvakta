@@ -357,18 +357,55 @@ export function usePageIntro(lenis?: Lenis | null) {
         tl.to({}, { duration: 2.5 }, "sun+=0.45");
       }
 
-      // Wait for the page to fully load (images, etc) before proceeding
+      // Wait for all critical assets to fully load and decode before proceeding
       tl.add(() => {
-        if (document.readyState !== "complete") {
-          tl.pause();
-          window.addEventListener(
-            "load",
-            () => {
-              tl.play();
-            },
-            { once: true }
-          );
-        }
+        tl.pause();
+
+        const waitForCriticalAssets = async () => {
+          // 1. Wait for document complete just in case
+          if (document.readyState !== "complete") {
+            await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+          }
+
+          // 2. Wait for web fonts
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          // 3. Wait for all critical images
+          const images = Array.from(document.querySelectorAll("img"));
+          const imagePromises = images.map(async (img) => {
+            if (!img.complete) {
+              await new Promise((resolve) => {
+                img.addEventListener("load", resolve, { once: true });
+                img.addEventListener("error", resolve, { once: true });
+              });
+            }
+            if ("decode" in img) {
+              await img.decode().catch(() => {});
+            }
+          });
+
+          // 4. Wait for all videos
+          const videos = Array.from(document.querySelectorAll("video"));
+          const videoPromises = videos.map((vid) => {
+            if (vid.readyState >= 3) return Promise.resolve();
+            return new Promise((resolve) => {
+              vid.addEventListener("canplay", resolve, { once: true });
+              vid.addEventListener("error", resolve, { once: true });
+            });
+          });
+
+          await Promise.all([...imagePromises, ...videoPromises]);
+
+          // 5. Ensure browser has rendered (1-2 animation frames)
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+          // Done!
+          tl.play();
+        };
+
+        waitForCriticalAssets();
       });
 
       // ——— Phase 3: slide up while typing the final date ———
