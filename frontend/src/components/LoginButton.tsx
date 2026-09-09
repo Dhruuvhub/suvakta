@@ -1,12 +1,12 @@
 import { LOGIN_PATH, useAuth } from "@/context/AuthContext";
 import { useAppNavigate } from "@/hooks/useAppNavigate";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
-import { User, LogOut } from "lucide-react";
+import { User } from "lucide-react";
 
 /** Navbar pill — opens the login page, or signs out when already logged in. */
 export const LoginButton = () => {
   const appNavigate = useAppNavigate();
-  const { isAuthenticated, signOut } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const iconStyle = {
     color: "#1A1A1A",
@@ -16,6 +16,12 @@ export const LoginButton = () => {
   };
 
   if (isAuthenticated) {
+    const avatarIcon = user?.avatarUrl ? (
+      <img src={user.avatarUrl} alt="Avatar" className="h-5 w-5 rounded-full object-cover shadow-[0px_1px_1px_rgba(255,255,255,0.5)]" />
+    ) : (
+      <User size={16} style={iconStyle} />
+    );
+
     return (
       <div className="flex items-center gap-2">
         <LiquidMetalButton
@@ -27,27 +33,10 @@ export const LoginButton = () => {
         />
         <LiquidMetalButton
           viewMode="icon"
-          icon={<User size={16} style={iconStyle} />}
+          icon={avatarIcon}
           className="inline-block md:hidden"
           onClick={() => {
             appNavigate("/profile");
-          }}
-        />
-        <LiquidMetalButton
-          label="Logout"
-          className="hidden md:inline-block"
-          onClick={async () => {
-            await signOut();
-            appNavigate("/");
-          }}
-        />
-        <LiquidMetalButton
-          viewMode="icon"
-          icon={<LogOut size={16} style={iconStyle} />}
-          className="inline-block md:hidden"
-          onClick={async () => {
-            await signOut();
-            appNavigate("/");
           }}
         />
       </div>

@@ -30,10 +30,15 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const appNavigate = useAppNavigate();
-  const { isAuthenticated, signOut } = useAuth();
+  const { isAuthenticated, user, signOut } = useAuth();
 
   const links = [
-    ...NAV_LINKS.map((l) => ({ ...l, action: undefined as (() => void) | undefined })),
+    ...NAV_LINKS.filter(({ label }) => {
+      if (label === "Resources" || label === "Leaderboard") {
+        return isAuthenticated && user?.role === "member";
+      }
+      return true;
+    }).map((l) => ({ ...l, action: undefined as (() => void) | undefined })),
     isAuthenticated
       ? {
           label: "Logout",
@@ -72,7 +77,6 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
         const shape = shapesContainer?.querySelector(
           `.bg-shape-${shapeIndex}`,
         );
-        const textEl = item.querySelector(".nav-link-text");
 
         if (!shape) return;
 

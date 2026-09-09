@@ -16,7 +16,12 @@ export const NavLinks = () => {
 
   return (
     <ul className="hidden list-none gap-x-[23.0769px] pl-0 md:flex md:gap-x-[24.8889px]">
-      {NAV_LINKS.map(({ label, to }) => {
+      {NAV_LINKS.filter(({ label }) => {
+        if (label === "Resources" || label === "Leaderboard") {
+          return isAuthenticated;
+        }
+        return true;
+      }).map(({ label, to }) => {
         const href =
           to === LEADERBOARD_PATH && !isAuthenticated ? LOGIN_PATH : to;
 

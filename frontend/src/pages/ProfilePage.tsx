@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useLenis } from "lenis/react";
-import { ArrowLeft, Upload, User, Loader2 } from "lucide-react";
+import { ArrowLeft, Upload, User, Loader2, LogOut } from "lucide-react";
 import { useAuth, ApiError } from "@/context/AuthContext";
 import { useAppNavigate } from "@/hooks/useAppNavigate";
 import { Navbar } from "@/sections/Navbar";
@@ -9,7 +9,7 @@ import { Navbar } from "@/sections/Navbar";
 export function ProfilePage() {
   const lenis = useLenis();
   const appNavigate = useAppNavigate();
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, signOut } = useAuth();
   
   const [name, setName] = useState(user?.name || "");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl || null);
@@ -37,12 +37,22 @@ export function ProfilePage() {
     }
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const result = event.target?.result;
       if (typeof result === "string") {
         setAvatarUrl(result);
         setError("");
         setSuccess(false);
+        setLoading(true);
+        try {
+          await updateUser(name.trim() || user?.name || "User", result);
+          setSuccess(true);
+          setTimeout(() => setSuccess(false), 3000);
+        } catch (err: any) {
+          setError(err.message || "Failed to save profile picture.");
+        } finally {
+          setLoading(false);
+        }
       }
     };
     reader.readAsDataURL(file);
@@ -81,17 +91,30 @@ export function ProfilePage() {
       <Navbar />
       <main className="section-container px-4 pb-16 pt-[calc(71px+1.5rem)] md:pt-[calc(66px+2rem)]">
         <div className="mb-6 flex flex-col gap-4 md:mb-8">
-          <Link
-            to="/"
-            onClick={(e) => {
-              e.preventDefault();
-              appNavigate("/");
-            }}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-suvakta-900 bg-white px-4 py-2 text-sm font-bold shadow-[rgba(0,0,0,0.15)_0px_3px_0px_0px] transition hover:translate-y-px hover:shadow-none"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Back home
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link
+              to="/"
+              onClick={(e) => {
+                e.preventDefault();
+                appNavigate("/");
+              }}
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-suvakta-900 bg-white px-4 py-2 text-sm font-bold shadow-[rgba(0,0,0,0.15)_0px_3px_0px_0px] transition hover:translate-y-px hover:shadow-none"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              Back home
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                appNavigate("/");
+              }}
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-red-500 bg-red-50 px-4 py-2 text-sm font-bold text-red-600 shadow-[rgba(0,0,0,0.15)_0px_3px_0px_0px] transition hover:translate-y-px hover:shadow-none"
+            >
+              <LogOut className="h-4 w-4" aria-hidden />
+              Logout
+            </button>
+          </div>
           <div>
             <h1 className="font-sugar_peachy text-[clamp(2rem,8vw,3.25rem)] leading-[1.05]">
               <span className="inline-block rounded-md border-2 border-suvakta-900 bg-suvakta-accent px-4 py-2 text-suvakta-900 shadow-[rgba(0,0,0,0.2)_0px_4px_0px_0px]">
@@ -144,7 +167,19 @@ export function ProfilePage() {
                   {avatarUrl && (
                     <button
                       type="button"
-                      onClick={() => setAvatarUrl(null)}
+                      onClick={async () => {
+                        setAvatarUrl(null);
+                        setLoading(true);
+                        try {
+                          await updateUser(name.trim() || user?.name || "User", null);
+                          setSuccess(true);
+                          setTimeout(() => setSuccess(false), 3000);
+                        } catch (err: any) {
+                          setError("Failed to remove profile picture.");
+                        } finally {
+                          setLoading(false);
+                        }
+                      }}
                       className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-red-500 transition hover:bg-red-50"
                     >
                       Remove
