@@ -2,6 +2,33 @@
 
 Welcome to the Suvakta project repository! This full-stack application is composed of a modern frontend built with React and Vite, and a robust backend powered by Node.js, Prisma, and TypeScript.
 
+## Deploying to Vercel
+
+Use the repository root as the Vercel project root. Keep project-level build,
+install and output overrides unset. [vercel.json](./vercel.json) builds two
+services in one deployment. Express handles `/api/*` with the full path
+preserved. Vite serves assets and falls back to `index.html` for React routes.
+The browser uses relative URLs, so it needs no API hostname.
+
+Set these server secrets in Vercel for each environment you deploy.
+
+- `DATABASE_URL` should be a working PostgreSQL connection string for that
+  environment. Use the Supabase transaction pooler for hosted functions.
+- `JWT_SECRET` and `JWT_REFRESH_SECRET` should be independent random secrets.
+  Keep production values separate from development and preview values.
+
+Use a separate database for previews. The backend build generates Prisma
+Client from the schema. It does not migrate or seed the database.
+
+After deployment, open `/login` directly and check that `GET /api/health`
+returns JSON. An empty JSON object sent to `POST /api/auth/signin` should
+return HTTP 400 with an email validation message. Check `GET /api/public/team`
+separately to verify database connectivity. The health check does not query PostgreSQL.
+
+For local development, run `npm run dev` in each folder after installing
+dependencies and running `npm run db:generate` in `backend`. Vite forwards
+`/api` to Express on port 5000.
+
 ## 📁 Project Structure
 
 The project is organized into two main directories:

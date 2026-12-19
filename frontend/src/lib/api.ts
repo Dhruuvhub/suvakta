@@ -79,9 +79,10 @@ async function request<T = unknown>(
   try {
     data = await res.json();
   } catch {
-    // Fallback if the backend returns an HTML page (like a 413 Payload Too Large default response)
-    await res.text().catch(() => "");
-    data = { error: res.ok ? "Failed to parse response" : "Server returned an invalid response. The payload might be too large." };
+    const error = res.status === 413
+      ? "The request is too large."
+      : `The API returned an unexpected response (HTTP ${res.status}).`;
+    throw new ApiError(error, res.status);
   }
 
   if (!res.ok) {

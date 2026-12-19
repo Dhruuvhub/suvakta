@@ -10,7 +10,7 @@ import leaderboardRoutes from "./routes/leaderboard";
 import publicRoutes from "./routes/public";
 
 const app = express();
-const PORT = parseInt(process.env.PORT || "3001", 10);
+const PORT = parseInt(process.env.PORT || "5000", 10);
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 
 // --------------- Security middleware ---------------
@@ -18,13 +18,12 @@ const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 // Helmet — sensible HTTP security headers
 app.use(helmet());
 
-// CORS — only allow the frontend origin
-app.use(
-  cors({
-    origin: FRONTEND_URL,
-    credentials: true, // allow cookies
-  })
-);
+if (process.env.VERCEL === "1") {
+  // Vercel forwards the client IP. Keep the auth limit per visitor.
+  app.set("trust proxy", 1);
+} else {
+  app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+}
 
 // Body parsing (allow up to 10MB for base64 images)
 app.use(express.json({ limit: "10mb" }));
@@ -49,6 +48,10 @@ app.use("/api/public", publicRoutes);
 // Health check
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "API route not found." });
 });
 
 // --------------- Global Error Handler ---------------

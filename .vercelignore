@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+backend/generated
+backend/prisma/*.db*
+backend/.agents
+backend/.claude
+backend/.windsurf
+_compare_backend
+.vscode

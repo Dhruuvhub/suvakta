@@ -1,5 +1,11 @@
 import jwt from "jsonwebtoken";
 
+if (process.env.VERCEL === "1" || process.env.NODE_ENV === "production") {
+  if (!process.env.JWT_SECRET || !process.env.JWT_REFRESH_SECRET) {
+    throw new Error("Set JWT_SECRET and JWT_REFRESH_SECRET before starting the API.");
+  }
+}
+
 const ACCESS_SECRET = process.env.JWT_SECRET || "dev-access-secret";
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "dev-refresh-secret";
 
