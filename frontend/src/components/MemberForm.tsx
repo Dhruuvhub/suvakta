@@ -1,0 +1,335 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { PhotoCropper, type Crop } from "./PhotoCropper";
+import { Camera, Crop as CropIcon } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { Avatar, Portal } from "./Portal";
+
+const departments = [
+  "Delegate Affairs",
+  "Conference Affairs",
+  "Logistics",
+  "Public Relations",
+  "Outreach",
+  "EB Affairs",
+  "Finance",
+  "Editorial",
+  "Creative",
+  "Sponsorship",
+  "Hospitality",
+  "Media",
+  "Communications",
+].map((name) => "USG " + name);
+
+const photoLimit = 500_000;
+const photoError = `Choose a JPEG, PNG or WebP photo under ${photoLimit / 1000} KB.`;
+
+export function MemberForm() {
+  const { signUp } = useAuth();
+  const navigate = useNavigate();
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const form = new FormData(e.currentTarget);
+    const field = (key: string) => String(form.get(key) ?? "").trim();
+    const details = {
+      name: field("name"),
+      academicDepartment: field("academicDepartment"),
+      batch: field("batch"),
+      course: field("course") || undefined,
+      year: field("year") || undefined,
+      department: field("department") || undefined,
+      joinedOn: field("joinedOn") || undefined,
+      avatarUrl: photo,
+    };
+    setError("");
+
+    setBusy(true);
+    try {
+      const password = String(form.get("password"));
+      const confirmPassword = String(form.get("confirmPassword"));
+      if (password !== confirmPassword)
+        throw new Error("Passwords do not match.");
+      await signUp({
+        ...details,
+        email: field("email"),
+        collegeEmail: field("collegeEmail"),
+        password,
+        confirmPassword,
+      });
+      navigate("/dashboard", { replace: true });
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Portal guest>
+      <section className="club-panel club-account">
+        <small>Membership</small>
+        <h1>Join Suvakta</h1>
+        <form onSubmit={submit}>
+          <PhotoPicker
+            photo={photo}
+            registration
+            setPhoto={setPhoto}
+            busy={busy}
+            setBusy={setBusy}
+          />
+          <div className="club-grid">
+            <label>
+              Full name
+              <input required name="name" autoComplete="name" maxLength={100} />
+            </label>
+            <label>
+              Personal email
+              <input required name="email" type="email" autoComplete="email" />
+            </label>
+            <label>
+              College email (optional)
+              <input
+                name="collegeEmail"
+                type="email"
+                placeholder="you@mirandahouse.ac.in"
+              />
+            </label>
+            <label>
+              Course
+              <input
+                required
+                name="course"
+                maxLength={100}
+                placeholder="e.g. BA (Hons) History"
+              />
+            </label>
+            <label>
+              Academic department
+              <input
+                name="academicDepartment"
+                maxLength={100}
+                placeholder="e.g. History"
+              />
+            </label>
+            <label>
+              Batch
+              <input
+                name="batch"
+                maxLength={100}
+                placeholder="e.g. 2025–2028"
+              />
+            </label>
+            <label>
+              Year of study
+              <select defaultValue="" name="year" required>
+                <option value="" disabled>
+                  Select year
+                </option>
+                {["1st Year", "2nd Year", "3rd Year", "4th Year"].map((y) => (
+                  <option key={y}>{y}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Club department
+              <select defaultValue="" name="department" required>
+                <option value="" disabled>
+                  Select department
+                </option>
+                {departments.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Joined Suvakta on
+              <input
+                name="joinedOn"
+                type="date"
+                required
+                max={new Date(Date.now() + 330 * 60000)
+                  .toISOString()
+                  .slice(0, 10)}
+              />
+            </label>
+          </div>
+
+          <div className="club-grid">
+            <label>
+              Password
+              <input
+                name="password"
+                autoComplete="new-password"
+                type="password"
+                minLength={8}
+                required
+                placeholder="At least 8 characters"
+              />
+            </label>
+            <label>
+              Confirm password
+              <input
+                name="confirmPassword"
+                autoComplete="new-password"
+                type="password"
+                required
+              />
+            </label>
+          </div>
+          {error && <p role="alert">{error}</p>}
+          <div className="club-actions">
+            <button className="club-primary" disabled={busy}>
+              {busy ? "Please wait…" : "Create account"}
+            </button>
+            <Link className="club-link" to="/login">
+              Sign in instead
+            </Link>
+          </div>
+        </form>
+      </section>
+    </Portal>
+  );
+}
+export function PhotoPicker({
+  photo,
+  registration = false,
+  autoSave = false,
+  setPhoto,
+  busy,
+  setBusy,
+}: {
+  photo: string | null;
+  registration?: boolean;
+  autoSave?: boolean;
+  setPhoto: (value: string | null) => void | Promise<void>;
+  busy: boolean;
+  setBusy: (value: boolean) => void;
+}) {
+  const [error, setError] = useState("");
+  // Only keep the source locally while editing, so a second adjustment
+  // can start from the original instead of re-compressing the first crop.
+  const [selection, setSelection] = useState<{ file: File; crop: Crop }>();
+  const [draft, setDraft] = useState<{
+    file: File;
+    image: ImageBitmap;
+    initial?: Crop;
+  }>();
+  useEffect(() => () => draft?.image.close(), [draft]);
+
+  const [message, setMessage] = useState("");
+  async function commit(
+    value: string | null,
+    selection?: { file: File; crop: Crop },
+  ) {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (value !== photo) await setPhoto(value);
+      setSelection(selection);
+      if (autoSave) setMessage(value ? "Photo saved." : "Photo removed.");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function adjust(file: File, initial?: Crop) {
+    setError("");
+    setMessage("");
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size >= photoLimit
+    ) {
+      setError(photoError);
+      return;
+    }
+    setBusy(true);
+    try {
+      const image = await createImageBitmap(file);
+      setDraft({ file, image, initial });
+    } catch {
+      setError("This photo could not be opened.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="club-photo">
+      {draft && (
+        <PhotoCropper
+          image={draft.image}
+          initial={draft.initial}
+          cancel={() => setDraft(undefined)}
+          confirm={(jpeg, crop) => {
+            setDraft(undefined);
+            if (
+              !jpeg.startsWith("data:image/jpeg;base64,") ||
+              atob(jpeg.split(",")[1]).length >= photoLimit
+            ) {
+              setError(photoError);
+              return;
+            }
+            void commit(jpeg, { file: draft.file, crop });
+          }}
+        />
+      )}
+      {!autoSave && <Avatar src={photo} />}
+      <div>
+        <div className="club-actions">
+          <label className="club-link">
+            <Camera size={17} />
+            {photo ? "Change photo" : "Add photo"}
+            <input
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void adjust(file);
+              }}
+            />
+          </label>
+          {selection && (
+            <button
+              type="button"
+              className="club-link"
+              disabled={busy}
+              onClick={() => void adjust(selection.file, selection.crop)}
+            >
+              <CropIcon size={16} /> Adjust crop
+            </button>
+          )}
+          {photo && (
+            <button
+              type="button"
+              className="club-link"
+              disabled={busy}
+              onClick={() => void commit(null)}
+            >
+              Remove photo
+            </button>
+          )}
+        </div>
+        <p>
+          JPEG, PNG or WebP · Under {photoLimit / 1000} KB
+          {autoSave && " · Saves automatically"}
+        </p>
+        {autoSave && (busy || message) && (
+          <p role="status">{busy ? "Updating photo…" : message}</p>
+        )}
+        {registration && (
+          <p>Optional. Visible to signed-in members on the leaderboard.</p>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </div>
+  );
+}

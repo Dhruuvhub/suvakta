@@ -1,0 +1,180 @@
+.review-wrap {
+  width: min(910px, 100%);
+  margin: auto;
+}
+.review-wrap > .club-link {
+  margin-bottom: 16px;
+}
+.review-wrap summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.review-wrap .club-avatar {
+  flex-shrink: 0;
+}
+.review-wrap .club-hero .club-photo {
+  width: 100%;
+  border-top: 1px solid #ffffff33;
+  border-bottom: none;
+  padding: 16px 0 0;
+}
+.review-wrap .club-photo .club-actions {
+  flex-wrap: wrap;
+}
+.review-wrap .club-hero .club-photo p {
+  color: #cce8e8;
+  font-size: 13px;
+}
+.review-wrap .club-hero .club-photo [role="alert"] {
+  color: #ffd1c6;
+}
+.review-wrap .club-hero .club-photo [role="status"] {
+  color: #a4f3cc;
+}
+.review-wrap .club-hero .club-actions > div {
+  min-width: 0;
+}
+.review-fields,
+.review-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 22px;
+}
+.review-totals {
+  margin-bottom: 26px;
+  gap: 12px;
+}
+.review-fields dd,
+.review-totals dd {
+  font-weight: 700;
+}
+.review-totals div {
+  padding: 15px 18px;
+  background: #eff6f5;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.review-totals dd {
+  font-size: 25px;
+}
+.review-totals dt {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 0;
+}
+.review-entry {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.review-status,
+.club .review-saved {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 20px;
+  border: 1px solid #b4dacf;
+  background: #e3f4eb;
+  color: #195340;
+  border-radius: 14px;
+  font-size: 14px;
+  margin: 0 0 18px;
+}
+.review-status p {
+  color: inherit;
+  white-space: pre-wrap;
+}
+.review-status.rejected {
+  color: #892e24;
+  background: #fff3f0;
+  border-color: #f2ccbf;
+}
+.review-status.requested,
+.review-badge {
+  color: #765209;
+  background: #fff4ce;
+  border-color: #f4d37a;
+}
+.review-badge {
+  border-radius: 30px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.review-pending {
+  border-top: 4px solid #e2b344;
+}
+.review-pair,
+.review-conference {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.review-pair > div:last-child {
+  font-weight: 700;
+  color: #135b57;
+}
+.review-pair h3 {
+  font-size: 15px;
+}
+.review-decision {
+  margin-top: 22px;
+}
+.review-decision textarea {
+  width: 100%;
+  border: 1px solid #bed2d0;
+  border-radius: 12px;
+  padding: 12px;
+  resize: vertical;
+  background: #f8fbfb;
+}
+.review-decision .club-actions,
+.review-editor .club-grid,
+.review-editor .club-photo,
+.review-editor section > button {
+  margin-top: 18px;
+}
+.review-conference legend {
+  font-weight: 700;
+  padding-right: 10px;
+  font-size: 14px;
+}
+.review-conference button {
+  grid-column: 1/-1;
+}
+.club .review-editor section {
+  margin: 0;
+}
+@media (max-width: 680px) {
+  .review-fields,
+  .review-totals,
+  .review-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .review-pair h3 {
+    grid-column: 1/-1;
+  }
+  .review-conference {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-totals div {
+    padding: 10px 14px;
+  }
+  .review-wrap .club-hero .club-actions {
+    flex-wrap: wrap;
+  }
+  .review-fields dd,
+  .review-pair {
+    font-size: 14px;
+  }
+}

@@ -34,7 +34,7 @@ export function useAppNavigate() {
         });
       } else if (to === LOGIN_PATH) {
         navigate(LOGIN_PATH, {
-          state: { from: from ?? LEADERBOARD_PATH },
+          state: { from: from ?? "/dashboard" },
         });
       } else {
         navigate(to);

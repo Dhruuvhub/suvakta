@@ -1,57 +1,105 @@
-import { useLayoutEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { useLenis } from "lenis/react";
-import { ArrowLeft } from "lucide-react";
-import { SignIn1 } from "@/components/ui/modern-stunning-sign-in";
-import { LEADERBOARD_PATH, SIGNUP_PATH, useAuth } from "@/context/AuthContext";
-import { useAppNavigate } from "@/hooks/useAppNavigate";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { Portal } from "@/components/Portal";
+import { Eye, EyeOff } from "lucide-react";
 
 export function LoginPage() {
-  const location = useLocation();
-  const lenis = useLenis();
   const { signIn } = useAuth();
-  const appNavigate = useAppNavigate();
-
-  const redirectTo =
-    (location.state as { from?: string } | null)?.from ?? LEADERBOARD_PATH;
-
-  useLayoutEffect(() => {
-    lenis?.stop();
-    document.body.style.overflow = "hidden";
-    window.scrollTo(0, 0);
-
-    return () => {
-      document.body.style.overflow = "";
-      lenis?.start();
-      lenis?.resize();
-    };
-  }, [lenis]);
-
-  const handleSubmit = async (email: string, password: string) => {
-    await signIn(email, password);
-    appNavigate(redirectTo);
-  };
-
+  const navigate = useNavigate();
+  const from = useLocation().state?.from;
+  const [admin, setAdmin] = useState(from === "/admin");
+  const [busy, setBusy] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState("");
   return (
-    <div className="relative min-h-screen w-full bg-suvakta-50">
-      <Link
-        to="/"
-        onClick={(e) => {
-          e.preventDefault();
-          appNavigate("/");
-        }}
-        className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-suvakta-900 bg-white px-4 py-2 text-sm font-bold text-suvakta-900 shadow-[rgba(0,0,0,0.15)_0px_3px_0px_0px] transition hover:translate-y-px hover:shadow-none md:left-8 md:top-8"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        Back home
-      </Link>
-
-      <SignIn1
-        onSubmit={handleSubmit}
-        title="Sign in to Suvakta"
-        subtitle="You need an account before viewing the leaderboard."
-        onSignUpClick={() => appNavigate(SIGNUP_PATH)}
-      />
-    </div>
+    <Portal guest>
+      <section className="club-panel club-login">
+        <div className="club-tabs">
+          {["Members only", "Admin"].map((text, i) => (
+            <button
+              key={text}
+              disabled={busy}
+              aria-pressed={admin === !!i}
+              onClick={() => {
+                setError("");
+                setAdmin(!!i);
+              }}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        <h1>{admin ? "Admin sign in" : "Sign in to Suvakta"}</h1>
+        <p>
+          {admin
+            ? "Manage the club calendar and member results."
+            : "View your activity, awards and standing."}
+        </p>
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            setBusy(true);
+            setError("");
+            try {
+              const user = await signIn(
+                String(form.get("email")).trim(),
+                String(form.get("password")),
+                admin,
+              );
+              navigate(
+                user.role === "admin"
+                  ? "/admin"
+                  : from === "/profile" || from === "/leaderboard"
+                    ? from
+                    : "/dashboard",
+                { replace: true },
+              );
+            } catch (err) {
+              setError((err as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <label>
+            Email
+            <input name="email" type="email" autoComplete="email" required />
+          </label>
+          <label>
+            Password
+            <span className="club-password">
+              <input
+                name="password"
+                type={visible ? "text" : "password"}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                aria-label={visible ? "Hide password" : "Show password"}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </span>
+          </label>
+          {!admin && <Link className="club-link" to="/forgot-password">Forgot password?</Link>}
+          {error && <p role="alert">{error}</p>}
+          <button className="club-primary" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        {!admin && (
+          <p>
+            New to Suvakta?{" "}
+            <Link className="club-link" to="/signup">
+              Create an account
+            </Link>
+          </p>
+        )}
+      </section>
+    </Portal>
   );
 }

@@ -1,12 +1,33 @@
-import { LOGIN_PATH, useAuth } from "@/context/AuthContext";
+import { useEffect } from "react";
+import { LOGIN_PATH, useAuth, type AuthUser } from "@/context/AuthContext";
+import { api } from "@/lib/api";
 import { useAppNavigate } from "@/hooks/useAppNavigate";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
+import { PhotoButton } from "./ProfilePhoto";
 import { User } from "lucide-react";
 
-/** Navbar pill — opens the login page, or signs out when already logged in. */
+/** Navbar pill for the signed-in account or the member login. */
 export const LoginButton = () => {
   const appNavigate = useAppNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, syncProfile } = useAuth();
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    const refresh = () => {
+      if (document.hidden) return;
+      api
+        .get<{ user: AuthUser }>("/api/auth/me")
+        .then((data) => {
+          if (active) syncProfile(data.user);
+        })
+        .catch(() => {}); // Retain the current portrait while offline.
+    };
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refresh);
+    };
+  }, [isAuthenticated, syncProfile]);
 
   const iconStyle = {
     color: "#1A1A1A",
@@ -16,29 +37,31 @@ export const LoginButton = () => {
   };
 
   if (isAuthenticated) {
-    const avatarIcon = user?.avatarUrl ? (
-      <img src={user.avatarUrl} alt="Avatar" className="h-5 w-5 rounded-full object-cover shadow-[0px_1px_1px_rgba(255,255,255,0.5)]" />
-    ) : (
-      <User size={16} style={iconStyle} />
-    );
-
+    const goToProfile = () =>
+      appNavigate(user?.role === "admin" ? "/admin" : "/dashboard");
     return (
       <div className="flex items-center gap-2">
+        {user?.avatarUrl && (
+          <PhotoButton
+            src={user.avatarUrl}
+            className="portrait-home"
+            onProfile={goToProfile}
+          />
+        )}
         <LiquidMetalButton
-          label="Profile"
+          label="MY PROFILE"
           className="hidden md:inline-block"
-          onClick={() => {
-            appNavigate("/profile");
-          }}
+          onClick={goToProfile}
         />
-        <LiquidMetalButton
-          viewMode="icon"
-          icon={avatarIcon}
-          className="inline-block md:hidden"
-          onClick={() => {
-            appNavigate("/profile");
-          }}
-        />
+        {!user?.avatarUrl && (
+          <LiquidMetalButton
+            label="MY PROFILE"
+            viewMode="icon"
+            icon={<User size={16} style={iconStyle} />}
+            className="inline-block md:hidden"
+            onClick={goToProfile}
+          />
+        )}
       </div>
     );
   }
@@ -66,4 +89,3 @@ export const LoginButton = () => {
 
 /** @deprecated use LoginButton */
 export const TicketButton = LoginButton;
-

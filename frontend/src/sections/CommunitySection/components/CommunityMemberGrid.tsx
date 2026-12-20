@@ -1,47 +1,60 @@
-import { CommunityMemberCard } from "@/sections/CommunitySection/components/CommunityMemberCard";
+import { Link } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { useClubData } from "@/components/Portal";
+import { useMemberPhotos } from "@/hooks/useMemberPhotos";
+import { CommunityMemberCard } from "./CommunityMemberCard";
 
-const members = [
-  {
-    imageUrl:
-      "https://c.animaapp.com/mrxuckkzwKTRkk/assets/682c8b372a58a085d771d7ef_isabel-adwards.avif",
-    name: "Isabel Edwards",
-  },
-  {
-    imageUrl:
-      "https://c.animaapp.com/mrxuckkzwKTRkk/assets/682c8b4353290cb0e6475221_josh-fry.avif",
-    name: "Josh Fry",
-  },
-  {
-    imageUrl:
-      "https://c.animaapp.com/mrxuckkzwKTRkk/assets/682c8b37993d2c764032cfd9_benn-raistrick.avif",
-    name: "Benn Raistrick",
-  },
-  {
-    imageUrl:
-      "https://c.animaapp.com/mrxuckkzwKTRkk/assets/682c8b37d5ee1f02cd6d1e51_scott-humphrey.avif",
-    name: "Scott Humphrey",
-  },
-  {
-    imageUrl:
-      "https://c.animaapp.com/mrxuckkzwKTRkk/assets/682c8b372d28c1d2ba84fed6_rachael-ward.avif",
-    name: "Rachael Ward",
-  },
-  {
-    imageUrl:
-      "https://c.animaapp.com/mrxuckkzwKTRkk/assets/682c8b375c636519ba78e184_john-ostler.avif",
-    name: "John Ostler",
-  },
-] as const;
+type Member = { id: string; name: string | null; updatedAt: string };
+
+function RegisteredMembers() {
+  const { data, status } = useClubData<{ members: Member[] }>(
+    "/api/club/community",
+    30000,
+  );
+  const photos = useMemberPhotos(data?.members);
+  if (status) return status;
+  if (!data?.members.length) return <p>No registered members yet.</p>;
+  return (
+    <>
+      <div className="grid w-full grid-cols-2 gap-4 lg:grid-cols-3">
+        {data.members.map((member) => (
+          <CommunityMemberCard
+            key={member.id}
+            name={member.name || "Member"}
+            imageUrl={photos.get(member.id)?.avatarUrl}
+          />
+        ))}
+      </div>
+      <Link
+        className="font-bold underline underline-offset-4"
+        to="/leaderboard"
+      >
+        See all members on the leaderboard →
+      </Link>
+    </>
+  );
+}
 
 export const CommunityMemberGrid = () => {
+  const { isAuthenticated, isLoading } = useAuth();
   return (
-    <div className="section-copy relative flex w-full flex-wrap gap-[15.3846px] overflow-hidden md:w-6/12 md:gap-[14.2222px]">
-      <div className="pointer-events-none absolute inset-0 hidden opacity-15 md:block">
-        <div className="absolute left-[-1280px] top-0 flex h-full w-[3840px] flex-col justify-between gap-[14.2222px]" />
-      </div>
-      {members.map((member) => (
-        <CommunityMemberCard key={member.name} {...member} />
-      ))}
+    <div className="section-copy flex w-full flex-col items-center justify-center gap-5 text-center md:w-6/12">
+      {isLoading ? null : isAuthenticated ? (
+        <RegisteredMembers />
+      ) : (
+        <div className="flex flex-col items-center gap-5">
+          <p>Sign in to meet the members of Suvakta.</p>
+          <Link
+            className="rounded-full border border-suvakta-900 bg-suvakta-500 px-8 py-3 font-bold text-white"
+            to="/login"
+          >
+            Member sign in
+          </Link>
+          <Link className="font-bold underline underline-offset-4" to="/signup">
+            Create an account
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

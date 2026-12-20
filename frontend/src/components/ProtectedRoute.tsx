@@ -9,8 +9,9 @@ type ProtectedRouteProps = {
  * Route middleware — blocks unauthenticated access and sends users to login.
  */
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
+  if (isLoading) return <p role="status" className="p-8 text-center">Loading your account…</p>;
 
   if (!isAuthenticated) {
     return (

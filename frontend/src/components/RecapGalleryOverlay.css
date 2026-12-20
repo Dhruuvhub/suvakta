@@ -1,0 +1,62 @@
+.recap-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #ffffff24;
+  width: min(96vw, 1600px);
+  height: min(92dvh, 960px);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at center, #234448, #101e22 80%);
+  color: #f5faf8;
+}
+.recap-dialog::backdrop {
+  background: #081517bd;
+  backdrop-filter: blur(12px);
+}
+.recap-heading, .recap-close {
+  position: absolute;
+  top: clamp(12px, 3vh, 30px);
+  height: 42px;
+  display: flex;
+  align-items: center;
+}
+.recap-heading {
+  left: 3%;
+  gap: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  pointer-events: none;
+}
+.recap-heading span {
+  color: #a8dee0;
+  padding-left: 12px;
+  border-left: 1px solid #ffffff45;
+  font-size: 13px;
+  font-weight: 500;
+}
+.recap-close {
+  right: 2%;
+  justify-content: center;
+  width: 42px;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  background: #10212488;
+  cursor: pointer;
+}
+.recap-close:hover { background: white; color: #102124; }
+.recap-dialog .flex-carousel__title { font-size: clamp(16px, 1.55vw, 24px); }
+.recap-dialog .flex-carousel__count { opacity: .8; font-size: 14px; }
+.recap-dialog .flex-carousel__count[data-hidden] { opacity: 0; }
+@media (max-width: 640px) {
+  .recap-dialog { width: 100vw; height: 100dvh; border: none; border-radius: 0; }
+  .recap-heading { left: 5%; }
+  .recap-close { right: 4%; }
+}
+@media (max-height: 480px) {
+  .recap-dialog .flex-carousel__caption { top: 77%; gap: 3px; }
+  .recap-heading, .recap-close { top: 6px; }
+}

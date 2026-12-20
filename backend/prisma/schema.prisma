@@ -2,9 +2,9 @@
 // https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client"
+  provider     = "prisma-client"
   moduleFormat = "cjs"
-  output   = "../generated/prisma"
+  output       = "../generated/prisma"
 }
 
 datasource db {
@@ -13,31 +13,121 @@ datasource db {
 
 /// Registered account used for login / leaderboard access
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String?
-  name         String?
-  avatarUrl    String?
-  role         String   @default("member") // "member" | "admin"
-  department   String?
-  year         String?
-  collegeEmail String?  @unique
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String?
+  sessionVersion     Int       @default(0)
+  name               String?
+  avatarUrl          String?
+  role               String    @default("member") // "member" | "admin"
+  department         String?
+  course             String?
+  joinedOn           DateTime? @db.Date
+  year               String?
+  collegeEmail       String?   @unique
+  academicDepartment String?
+  batch              String?
+  designation        String?   @default("Member")
+  munsAttended       Int       @default(0)
+  munsWon            Int       @default(0)
+  bestDelegate       Int       @default(0)
+  highCommendation   Int       @default(0)
+  specialMention     Int       @default(0)
+  honourableMention  Int       @default(0)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  delegations Delegation[]
+  delegations     Delegation[]
+  attendance      Attendance[]
+  conferences     MunConference[]
+  profileRequests ProfileRequest[] @relation("MemberRequests")
+  reviews         ProfileRequest[] @relation("Reviewer")
+  passwordResets  PasswordReset[] @relation("ResetMember")
+  resetReviews    PasswordReset[] @relation("ResetReviewer")
+}
+
+model PasswordReset {
+  id          String    @id @default(cuid())
+  userId      String
+  member      User      @relation("ResetMember", fields: [userId], references: [id], onDelete: Cascade)
+  codeHash    String    @unique
+  reference   String
+  pendingHash String?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  status      String    @default("requested")
+  reason      String?
+  reviewedAt  DateTime?
+  reviewerId  String?
+  reviewer    User?     @relation("ResetReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([expiresAt])
+}
+
+model MunConference {
+  userId     String
+  position   Int
+  conference String
+  committee  String?
+  portfolio  String?
+  member     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, position])
+}
+
+model ProfileRequest {
+  id         String    @id @default(cuid())
+  userId     String
+  member     User      @relation("MemberRequests", fields: [userId], references: [id], onDelete: Cascade)
+  changes    Json
+  original   Json
+  status     String    @default("requested")
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+  reviewerId String?
+  reviewer   User?     @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reason     String?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ClubEvent {
+  id         String       @id @default(cuid())
+  title      String
+  kind       String
+  date       DateTime     @db.Date
+  venue      String?
+  attendance Attendance[]
+
+  @@index([date])
+}
+
+model Attendance {
+  eventId   String
+  userId    String
+  attended  Boolean
+  award     String?
+  placement String?
+  points    Int       @default(0)
+  event     ClubEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId])
 }
 
 /// MUN delegation record — submitted by members, reviewed by admins
 model Delegation {
-  id             String   @id @default(cuid())
-  munName        String   // e.g. "Harvard MUN 2026"
-  hostCollege    String   // e.g. "St. Stephen's College"
-  delegationType String   // e.g. "Individual", "Team"
-  awardsWon      String   @default("None")
+  id             String  @id @default(cuid())
+  munName        String // e.g. "Harvard MUN 2026"
+  hostCollege    String // e.g. "St. Stephen's College"
+  delegationType String // e.g. "Individual", "Team"
+  awardsWon      String  @default("None")
   certificateUrl String?
-  status         String   @default("pending") // "pending" | "approved" | "rejected"
-  points         Int      @default(0)
+  status         String  @default("pending") // "pending" | "approved" | "rejected"
+  points         Int     @default(0)
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -53,8 +143,8 @@ model Delegation {
 model TeamMember {
   id           String  @id @default(cuid())
   fullName     String
-  roleTitle    String  // e.g. "President", "USG Delegate Affairs"
-  tier         String  // "core" | "secretariat"
+  roleTitle    String // e.g. "President", "USG Delegate Affairs"
+  tier         String // "core" | "secretariat"
   message      String? // short bio or message
   email        String?
   photoUrl     String?

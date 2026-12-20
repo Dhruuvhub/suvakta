@@ -1,0 +1,144 @@
+html:has(.portrait-dialog[open]) {
+  overflow: hidden;
+}
+.portrait-dialog {
+  width: min(432px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  margin: auto;
+  background: white;
+  color: #173d41;
+  font:
+    550 14px/1.45 Quicksand,
+    system-ui,
+    sans-serif;
+  border-radius: 22px;
+  box-shadow: 0 22px 70px #082b3055;
+  overscroll-behavior: contain;
+}
+.portrait-dialog::backdrop {
+  background: rgb(7 28 32 / 78%);
+  backdrop-filter: blur(5px);
+}
+.portrait-panel {
+  display: grid;
+  justify-items: center;
+  padding: clamp(16px, 4vw, 24px);
+  gap: 14px;
+}
+.portrait-panel > header,
+.portrait-panel > footer,
+.portrait-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
+}
+.portrait-panel h2 {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.portrait-panel p {
+  color: #466567;
+}
+.portrait-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 700;
+  border-radius: 24px;
+}
+.portrait-panel .portrait-close {
+  width: 40px;
+  background: #eff6f5;
+}
+.portrait-panel .portrait-confirm {
+  background: #92d9dd;
+  padding: 10px 24px;
+  border: 1px solid #173d41;
+  box-shadow: 0 3px #173d41;
+}
+.portrait-panel .portrait-confirm:hover {
+  background: #aee6e8;
+}
+.portrait-panel :focus-visible,
+button.club-avatar:focus-visible,
+.portrait-home:focus-visible {
+  outline: 3px solid #42999f;
+  outline-offset: 3px;
+}
+.portrait-frame,
+.portrait-large {
+  width: 100%;
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  object-fit: contain;
+  background: #eff6f5;
+}
+.portrait-large {
+  max-width: max(190px, calc(100dvh - 210px));
+}
+.portrait-frame {
+  max-width: max(180px, calc(100dvh - 320px));
+}
+.portrait-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.portrait-frame canvas:active {
+  cursor: grabbing;
+}
+.portrait-frame:focus-within {
+  outline: 3px solid #42999f;
+  outline-offset: 3px;
+}
+.portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 200px rgb(5 24 28 / 62%);
+  pointer-events: none;
+}
+.portrait-zoom input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  accent-color: #226064;
+  cursor: pointer;
+}
+.portrait-zoom button {
+  margin-left: 6px;
+}
+.club button.club-avatar,
+.portrait-home {
+  padding: 0;
+  cursor: zoom-in;
+}
+.portrait-home {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #173d41;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #d3eded;
+}
+.portrait-home img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

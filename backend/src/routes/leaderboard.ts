@@ -1,74 +1,55 @@
 import { Router } from "express";
-import type { Request, Response } from "express";
 import { prisma } from "../db";
 import { requireAuth } from "../middleware/auth";
+import { registeredMember } from "../lib/club";
 
 const router = Router();
-
-// ---------- GET /api/leaderboard ----------
-// Computes the leaderboard dynamically from approved delegation points.
-// No stale data — always computed fresh from the delegation records.
-
-router.get("/", requireAuth, async (_req: Request, res: Response) => {
-  try {
-    // 1. Fetch all members (not admins)
-    const members = await prisma.user.findMany({
-      where: { role: "member" },
-      select: {
-        id: true,
-        name: true,
-        department: true,
-        year: true,
-        avatarUrl: true,
-      },
-    });
-
-    // 2. Fetch all approved delegations
-    const approvedDelegations = await prisma.delegation.findMany({
+export async function rankings() {
+  const [members, past, events] = await Promise.all([
+    prisma.user.findMany({
+      where: registeredMember,
+      select: { id: true, name: true, department: true, year: true, updatedAt: true },
+      orderBy: [{ name: "asc" }, { id: "asc" }],
+    }),
+    prisma.delegation.groupBy({
+      by: ["userId"],
       where: { status: "approved" },
-      select: {
-        userId: true,
-        points: true,
-      },
-    });
-
-    // 3. Sum points per user
-    const pointsMap = new Map<string, { totalPoints: number; totalDelegations: number }>();
-    for (const d of approvedDelegations) {
-      const entry = pointsMap.get(d.userId) ?? { totalPoints: 0, totalDelegations: 0 };
-      entry.totalPoints += d.points;
-      entry.totalDelegations += 1;
-      pointsMap.set(d.userId, entry);
-    }
-
-    // 4. Build the leaderboard
-    const leaderboard = members.map((member) => {
-      const stats = pointsMap.get(member.id) ?? { totalPoints: 0, totalDelegations: 0 };
-      return {
-        id: member.id,
-        name: member.name,
-        department: member.department,
-        year: member.year,
-        avatarUrl: member.avatarUrl,
-        totalPoints: stats.totalPoints,
-        totalDelegations: stats.totalDelegations,
-      };
-    });
-
-    // 5. Sort by total points descending
-    leaderboard.sort((a, b) => b.totalPoints - a.totalPoints);
-
-    // 6. Assign ranks (1-indexed)
-    const ranked = leaderboard.map((entry, index) => ({
-      rank: index + 1,
-      ...entry,
-    }));
-
-    res.json({ leaderboard: ranked });
-  } catch (err) {
-    console.error("Leaderboard error:", err);
-    res.status(500).json({ error: "Internal server error." });
+      _sum: { points: true },
+      _count: true,
+    }),
+    prisma.attendance.groupBy({
+      by: ["userId"],
+      where: { attended: true },
+      _sum: { points: true },
+      _count: true,
+    }),
+  ]);
+  const stats = new Map<
+    string,
+    { totalPoints: number; totalDelegations: number }
+  >();
+  for (const row of [...past, ...events]) {
+    const total = stats.get(row.userId) ?? {
+      totalPoints: 0,
+      totalDelegations: 0,
+    };
+    total.totalPoints += row._sum.points ?? 0;
+    total.totalDelegations += row._count;
+    stats.set(row.userId, total);
   }
+  const sorted = members
+    .map((member) => ({
+      ...member,
+      ...(stats.get(member.id) ?? { totalPoints: 0, totalDelegations: 0 }),
+    }))
+    .sort((a, b) => b.totalPoints - a.totalPoints);
+  let rank = 0;
+  return sorted.map((member, i) => {
+    if (sorted[i - 1]?.totalPoints !== member.totalPoints) rank = i + 1;
+    return { ...member, rank: member.totalPoints > 0 ? rank : null };
+  });
+}
+router.get("/", requireAuth, async (_req, res) => {
+  res.json({ leaderboard: await rankings() });
 });
-
 export default router;

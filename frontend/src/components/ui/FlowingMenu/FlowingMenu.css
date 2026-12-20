@@ -1,0 +1,121 @@
+.menu-wrap {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.menu__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  border-top: 1px solid;
+  min-height: clamp(4.5rem, 14vw, 5.75rem);
+}
+
+@media (min-width: 768px) {
+  .menu__item {
+    min-height: 85.3333px;
+  }
+}
+
+.menu__item:first-child {
+  border-top: none;
+}
+
+.menu__item-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  position: relative;
+  cursor: pointer;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 6vw, 2.4rem);
+}
+
+@media (min-width: 768px) {
+  .menu__item-link {
+    font-size: 42.6667px;
+  }
+}
+
+.menu__item-link:hover {
+  color: inherit;
+}
+
+.menu__item-link:focus:not(:focus-visible) {
+  color: inherit;
+}
+
+.marquee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translate3d(0, 101%, 0);
+  border-radius: 9999px;
+}
+
+.marquee__inner-wrap {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.marquee__inner {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 100%;
+  width: fit-content;
+  will-change: transform;
+}
+
+.marquee__part {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee span {
+  white-space: nowrap;
+  text-transform: uppercase;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 6vw, 2.4rem);
+  line-height: 1;
+  padding: 0 1vw;
+}
+
+@media (min-width: 768px) {
+  .marquee span {
+    font-size: 42.6667px;
+  }
+}
+
+.marquee__img {
+  width: clamp(100px, 20vw, 200px);
+  height: clamp(3rem, 8vw, 4.5rem);
+  margin: 0.5em 2vw;
+  padding: 0;
+  border-radius: 50px;
+  background-size: cover;
+  background-position: 50% 50%;
+}

@@ -5,9 +5,12 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth";
+import passwordResets from "./routes/passwordResets";
 import delegationRoutes from "./routes/delegations";
 import leaderboardRoutes from "./routes/leaderboard";
 import publicRoutes from "./routes/public";
+import profiles from "./routes/profiles";
+import clubRoutes from "./routes/club";
 
 const app = express();
 const PORT = parseInt(process.env.PORT || "5000", 10);
@@ -40,7 +43,11 @@ const authLimiter = rateLimit({
 
 // --------------- Routes ---------------
 
-app.use("/api/auth", authLimiter, authRoutes);
+app.use(["/api/auth/signin", "/api/auth/signup"], authLimiter);
+app.use("/api/auth", authRoutes);
+app.use("/api/password-resets", passwordResets);
+app.use("/api/profiles",profiles);
+app.use("/api/club", clubRoutes);
 app.use("/api/delegations", delegationRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/public", publicRoutes);
@@ -67,7 +74,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
     return;
   }
   
-  res.status(err.status || 500).json({ error: err.message || "Internal server error" });
+  console.error("API request failed", req.method, req.path, err.code);
+  res.status(500).json({ error: "We couldn't load your data. Please try again." });
 });
 
 // --------------- Start ---------------

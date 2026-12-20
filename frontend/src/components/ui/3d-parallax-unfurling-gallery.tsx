@@ -8,20 +8,20 @@ import {
 import { motion, useScroll, useTransform, useSpring } from "motion/react";
 
 const UNSPLASH_IMAGES = [
-  "https://images.unsplash.com/photo-1504198458649-3128b932f49e?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1550614000-4b95d4ed798a?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=600&q=80",
-  "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=600&q=80",
+  "/assets/gallery/du-images/du-image-1.jpeg",
+  "/assets/gallery/du-images/du-image-2.jpeg",
+  "/assets/gallery/du-images/du-image-3.jpeg",
+  "/assets/gallery/du-images/du-image-4.jpeg",
+  "/assets/gallery/du-images/du-image-5.jpeg",
+  "/assets/gallery/du-images/du-image-6.jpeg",
+  "/assets/gallery/du-images/du-image-7.jpeg",
+  "/assets/gallery/du-images/du-image-8.jpeg",
+  "/assets/gallery/du-images/du-image-9.jpeg",
+  "/assets/gallery/du-images/du-image-1.jpeg",
+  "/assets/gallery/du-images/du-image-2.jpeg",
+  "/assets/gallery/du-images/du-image-3.jpeg",
+  "/assets/gallery/du-images/du-image-4.jpeg",
+  "/assets/gallery/du-images/du-image-5.jpeg",
 ];
 
 type ImageCardProps = {

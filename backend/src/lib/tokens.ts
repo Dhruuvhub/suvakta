@@ -15,6 +15,7 @@ const REFRESH_EXPIRES_IN = "7d";
 export type TokenPayload = {
   userId: string;
   email: string;
+  sessionVersion: number;
 };
 
 export function generateAccessToken(payload: TokenPayload): string {

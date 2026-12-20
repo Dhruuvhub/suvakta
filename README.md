@@ -53,6 +53,85 @@ DU/
     └── vite.config.ts  # Vite build configuration
 ```
 
+## Member portal setup
+
+On a database with the original Suvakta tables, apply each migration once in
+the Supabase SQL editor before deploying the portal.
+
+1. [`club-portal.sql`](backend/prisma/club-portal.sql) adds club events and attendance.
+2. [`profile-reviews.sql`](backend/prisma/profile-reviews.sql) adds member
+   details, career totals, conference records and profile change requests.
+3. [`member-access.sql`](backend/prisma/member-access.sql) adds password reset
+   requests and session versioning.
+
+These migrations enable row-level security on the new tables. Express uses
+the server database role. Regenerate the local client with
+`npm run db:generate --prefix backend` and restart the API.
+
+Self-registration at `/signup` creates member accounts. College email is
+optional and separate from the sign-in email. The society designation
+does not grant admin access.
+Use an existing admin account to sign in at `/admin`. If there is no admin,
+have the database owner verify the intended member's identity and set only
+that account's `User.role` to `admin`.
+
+### Member access
+
+Use **Forgot password?** on the member login page. Enter the registered
+sign-in email and a new password twice. Keep the request tab open for
+the decision. A code lasts 24 hours. The request page gives the same
+response for unknown addresses and admin accounts to protect account privacy.
+Up to three requests can be active per member. Contact an admin if the
+request is missing. There is no automatic email or SMS delivery.
+
+In **Admin → Password resets**, verify identity in person or by reaching
+out through an existing trusted contact. Anyone can request a reset using
+another person's email, so a code alone cannot establish identity. Ask
+the verified member for the full code from their request, never their
+password. Approving replaces the password hash, ends prior sessions and
+cancels other pending resets. Rejecting requires a reason. Completed
+requests retain no password hashes. Expired records are removed on the
+next reset submission.
+
+Under **Admin → Calendar & members**, select **Delete member** and type
+the sign-in email to confirm. Deletion permanently removes the account
+and linked member records. Club events and other accounts remain.
+
+### Member profiles
+
+The roster, leaderboard and signed-in homepage use member accounts with
+sign-in credentials. Registration and admin account creation populate these
+lists directly. There is no demo seed step.
+
+Members can submit one profile change request at a time in `/profile`.
+The profile and dashboard show decisions for seven days after review.
+Pending requests stay visible until reviewed. Older decisions remain in the database.
+The approved record stays visible while the request is pending. Admins
+can edit a member directly or review changes at `/admin`. Rejections require
+a reason that the member can see. If an admin has already edited a requested
+field, reject the outdated request and ask the member to resubmit.
+
+Profile photos must be JPEG, PNG or WebP files smaller than 500,000 bytes.
+Drag or use the arrow keys to position the photo, then pinch or use the
+zoom slider. Choose **Use photo** to confirm the crop or **Adjust crop**
+to change it again. The round guide shows how the avatar
+appears. Tapping a photo opens the full saved square.
+
+The browser sends only the selected 384 × 384 JPEG. The API checks the
+decoded size. Supabase Postgres stores the photo in `User.avatarUrl`.
+Members can change or remove their own photo directly in **My profile**,
+even during a pending review. **Use photo** and **Remove photo** save
+immediately. Only other profile changes require approval. Signed-in
+members can see the saved photo on the leaderboard.
+
+Career MUN totals and conferences are separate from club attendance and
+leaderboard points. The
+`/dashboard` activity history and standings are read-only. At `/admin`,
+create a conference or activity, select the event, then save each member's
+attendance, optional award, placement and points. Attendance opens on the
+event date in India. Clearing attendance removes the result. Deleting an
+event removes every result associated with it.
+
 ## 📄 Pages
 
 The frontend application consists of the following key pages:
@@ -65,16 +144,16 @@ The landing page of the application, designed with smooth scrolling and engaging
 ### 2. Login Page (`/login`)
 A dedicated authentication page for users to sign in.
 - **Path:** `/login`
-- **Features:** Modern, stunning sign-in UI. Users must authenticate before accessing protected routes like the leaderboard.
+- **Features:** Member and admin sign-in with separate dashboard destinations.
 
 ### 3. Leaderboard Page (`/leaderboard`)
-A protected page that displays the weekly rankings and top users.
+A protected page that displays all-time standings.
 - **Path:** `/leaderboard`
 - **Features:** 
   - Requires user authentication (Protected Route).
-  - Displays a podium with the top 3 users.
-  - Shows the full weekly leaderboard rankings with user levels and scores.
-  - Allows filtering by different weeks.
+  - Counts approved delegation points and recorded event points. Avoid entering
+    an approved legacy delegation again as a new result.
+  - Equal positive scores share a rank. Members without points remain unranked.
 
 ## ✨ Features
 

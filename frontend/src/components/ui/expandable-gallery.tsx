@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 const PHOTOS = [
   {
     id: "photo-1",
-    src: "./assets/gallery/gallery-1.webp",
+    src: "/assets/gallery/du-images/du-image-1.jpeg",
     alt: "Participant holding a placard",
     rotation: -15,
     x: -90,
@@ -13,7 +13,7 @@ const PHOTOS = [
   },
   {
     id: "photo-2",
-    src: "./assets/gallery/gallery-2.webp",
+    src: "/assets/gallery/du-images/du-image-2.jpeg",
     alt: "Speaker at Miranda House podium",
     rotation: 0,
     x: -10,
@@ -22,7 +22,7 @@ const PHOTOS = [
   },
   {
     id: "photo-3",
-    src: "./assets/gallery/gallery-3.webp",
+    src: "/assets/gallery/du-images/du-image-3.jpeg",
     alt: "Guests with a welcome bouquet",
     rotation: 12,
     x: 75,
@@ -73,7 +73,7 @@ export function ExpandableGallery() {
                 src={photo.src}
                 alt={photo.alt}
                 className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 draggable={false}
               />

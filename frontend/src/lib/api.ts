@@ -3,6 +3,7 @@
  */
 
 const TOKEN_KEY = "suvakta_access_token";
+export const SESSION_ENDED = "suvakta:session-ended";
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -20,15 +21,32 @@ type FetchOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
 };
 
-async function refreshAccessToken(): Promise<string | null> {
+let refreshInFlight:
+  { token: string; promise: Promise<string | null> } | undefined;
+function refreshAccessToken(token: string): Promise<string | null> {
+  // A page can load a member profile, ranking and activity in parallel.
+  // Share one refresh so a slower response cannot undo a newer session.
+  if (refreshInFlight?.token === token) return refreshInFlight.promise;
+  const promise = renewSession(token).finally(() => {
+    if (refreshInFlight?.promise === promise) refreshInFlight = undefined;
+  });
+  refreshInFlight = { token, promise };
+  return promise;
+}
+
+async function renewSession(token: string): Promise<string | null> {
   try {
     const res = await fetch("/api/auth/refresh", {
       method: "POST",
       credentials: "include",
     });
+    if (res.status === 401 && getStoredToken() === token) {
+      clearStoredToken();
+      window.dispatchEvent(new Event(SESSION_ENDED));
+    }
     if (!res.ok) return null;
     const data = await res.json();
-    if (data.accessToken) {
+    if (data.accessToken && getStoredToken() === token) {
       setStoredToken(data.accessToken);
       return data.accessToken;
     }
@@ -40,7 +58,7 @@ async function refreshAccessToken(): Promise<string | null> {
 
 async function request<T = unknown>(
   url: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
 ): Promise<T> {
   const { body, headers: customHeaders, ...rest } = options;
 
@@ -62,8 +80,8 @@ async function request<T = unknown>(
   });
 
   // If 401, try refreshing the token once
-  if (res.status === 401 && token) {
-    const newToken = await refreshAccessToken();
+  if (res.status === 401 && token && url !== "/api/auth/signin") {
+    const newToken = await refreshAccessToken(token);
     if (newToken) {
       headers["Authorization"] = `Bearer ${newToken}`;
       res = await fetch(url, {
@@ -79,9 +97,10 @@ async function request<T = unknown>(
   try {
     data = await res.json();
   } catch {
-    const error = res.status === 413
-      ? "The request is too large."
-      : `The API returned an unexpected response (HTTP ${res.status}).`;
+    const error =
+      res.status === 413
+        ? "The request is too large."
+        : `The API returned an unexpected response (HTTP ${res.status}).`;
     throw new ApiError(error, res.status);
   }
 
@@ -105,6 +124,8 @@ export class ApiError extends Error {
 }
 
 export const api = {
+  delete: <T = unknown>(url: string, body?: unknown) =>
+    request<T>(url, { method: "DELETE", body }),
   get: <T = unknown>(url: string, options?: FetchOptions) =>
     request<T>(url, { ...options, method: "GET" }),
 

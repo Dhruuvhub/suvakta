@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { GALLERY_IMAGES } from "./galleryData";
+// @ts-ignore
 import MorphSlider from "../MorphSlider/MorphSlider";
 
 interface GalleryLightboxProps {

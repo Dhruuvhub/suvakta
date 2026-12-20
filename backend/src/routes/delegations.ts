@@ -7,9 +7,9 @@ import { requireAdmin } from "../middleware/admin";
 const router = Router();
 
 // ---------- POST /api/delegations/submit ----------
-// Member submits a new MUN delegation (defaults to pending, 0 points)
+// Legacy submissions are restricted to admins. Members only view their records.
 
-router.post("/submit", requireAuth, async (req: Request, res: Response) => {
+router.post("/submit", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     const userId = req.user!.userId;
     const { munName, hostCollege, delegationType, awardsWon, certificateUrl } = req.body;

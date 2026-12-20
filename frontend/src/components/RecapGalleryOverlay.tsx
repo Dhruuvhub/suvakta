@@ -1,9 +1,28 @@
-import { useEffect } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
+import "./RecapGalleryOverlay.css";
 import { X } from "lucide-react";
-import ParallaxUnfurlingGallery from "@/components/ui/3d-parallax-unfurling-gallery";
+import FlexCarousel from "@/components/ui/FlexCarousel/FlexCarousel";
+import { GALLERY_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
+
+const captions = [
+  ["A full house", "Audience seated in the Miranda House auditorium"],
+  ["In the afternoon sun", "Members gathered against a sunlit brick wall"],
+  ["On campus", "Group portrait under the palms"],
+  ["Between sessions", "Black and white photo of members laughing in the auditorium"],
+  ["Taking the floor", "Speakers at the lectern beside the event backdrop"],
+  ["A moment of recognition", "A presentation on stage at Miranda House"],
+  ["From the front row", "A view across the auditorium from the front row"],
+  ["Voices that inspire", "Group photo in front of the Her Story banner"],
+  ["At the lectern", "Members sharing the microphone on stage"],
+];
+
+const photos = Array.from(new Set(GALLERY_IMAGES.map(image => image.src)), (src, index) => ({
+  src,
+  title: captions[index]?.[0] ?? "Samanjasya 2024",
+  alt: captions[index]?.[1] ?? `Recap photo ${index + 1}`,
+}));
 
 type RecapGalleryOverlayProps = {
   open: boolean;
@@ -12,73 +31,59 @@ type RecapGalleryOverlayProps = {
 
 export function RecapGalleryOverlay({ open, onClose }: RecapGalleryOverlayProps) {
   const lenis = useLenis();
+  const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  const [cardHeight, setCardHeight] = useState(0.5);
 
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
     const previousOverflow = document.body.style.overflow;
+    const wasStopped = lenis?.isStopped;
     document.body.style.overflow = "hidden";
     lenis?.stop();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-
+    dialog.showModal();
+    // Leave part of each neighbouring photo visible on tall phone screens.
+    const resize = () => setCardHeight(Math.min(0.5, 0.54 * dialog.clientWidth / dialog.clientHeight));
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(dialog);
+    dialog.querySelector<HTMLElement>(".flex-carousel")?.focus({ preventScroll: true });
     return () => {
+      observer.disconnect();
+      dialog.close();
       document.body.style.overflow = previousOverflow;
-      lenis?.start();
-      window.removeEventListener("keydown", onKey);
+      if (!wasStopped) lenis?.start();
     };
-  }, [open, onClose, lenis]);
+  }, [open, lenis]);
 
-  if (typeof document === "undefined") return null;
-
+  if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="recap-overlay"
-          className="fixed inset-0 z-[1000] flex items-center justify-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {/* Blurred page backdrop */}
-          <button
-            type="button"
-            aria-label="Close recap gallery"
-            className="absolute inset-0 border-0 bg-suvakta-950/45 backdrop-blur-md"
-            onClick={onClose}
-          />
-
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="2024 Recap gallery"
-            data-lenis-prevent=""
-            data-lenis-prevent-wheel=""
-            className="relative z-10 h-[min(92vh,920px)] w-[min(96vw,1400px)] overflow-hidden rounded-[28px] border border-white/15 bg-suvakta-950 shadow-[0_30px_80px_rgba(0,0,0,0.45)]"
-            initial={{ opacity: 0, scale: 0.94, y: 24 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition hover:bg-white hover:text-black"
-              aria-label="Close"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <ParallaxUnfurlingGallery />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+    <dialog
+      ref={ref}
+      aria-label="2024 Recap gallery"
+      data-lenis-prevent=""
+      className="recap-dialog font-dm-sans"
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <FlexCarousel
+        items={photos}
+        preset="liquid"
+        intro="rise"
+        cardHeight={cardHeight}
+        lensWidth={cardHeight < 0.45 ? 0.9 : undefined}
+        bend={cardHeight < 0.45 ? 0.2 : undefined}
+        gap={12}
+        squeeze={0.2}
+        focusOnClick
+        captions
+      />
+      <div className="recap-heading">Samanjasya <span>2024 Recap</span></div>
+      <button type="button" className="recap-close" aria-label="Close recap gallery" onClick={onClose}>
+        <X size={20} />
+      </button>
+    </dialog>,
     document.body,
   );
 }

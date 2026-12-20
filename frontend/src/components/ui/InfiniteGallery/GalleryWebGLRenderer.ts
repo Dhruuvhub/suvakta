@@ -80,6 +80,8 @@ uniform sampler2D u_sampler;
 uniform float     u_hasTexture;
 uniform float     u_blurMax;
 uniform float     u_caMax;
+uniform vec2      u_uvScale;
+uniform vec2      u_uvOffset;
 
 varying vec2  v_uv;
 varying float v_brightness;
@@ -123,7 +125,7 @@ void main() {
   float totalWeight = 0.0;
 
   for(int i = 0; i < 9; i++) {
-     vec2 sampleUv = v_uv + offsets[i] * blurRadius;
+     vec2 sampleUv = (v_uv + offsets[i] * blurRadius) * u_uvScale + u_uvOffset;
      
      // Sample the full color textures at the shifted CA offsets
      vec3 colorR = texture2D(u_sampler, sampleUv + caOffset).rgb;
@@ -194,7 +196,7 @@ export class GalleryWebGLRenderer {
   private uvBuf:  WebGLBuffer;
   private idxBuf: WebGLBuffer;
 
-  private texCache:    Map<string, WebGLTexture | null> = new Map();
+  private texCache:    Map<string, { tex: WebGLTexture, w: number, h: number } | null> = new Map();
   private placeholder: WebGLTexture;
 
   private aUV:         number;
@@ -208,6 +210,8 @@ export class GalleryWebGLRenderer {
   private uHasTexture: WebGLUniformLocation;
   private uBlurMax:    WebGLUniformLocation;
   private uCaMax:      WebGLUniformLocation;
+  private uUvScale:    WebGLUniformLocation;
+  private uUvOffset:   WebGLUniformLocation;
 
   constructor(canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', {
@@ -234,6 +238,8 @@ export class GalleryWebGLRenderer {
     this.uHasTexture = u('u_hasTexture');
     this.uBlurMax    = u('u_blurMax');
     this.uCaMax      = u('u_caMax');
+    this.uUvScale    = u('u_uvScale');
+    this.uUvOffset   = u('u_uvOffset');
 
     // ── UV buffer (17×17 = 289 vertices) ────────────────────────────────────
     const uvData = new Float32Array(VERT_COUNT * 2);
@@ -303,7 +309,7 @@ export class GalleryWebGLRenderer {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      this.texCache.set(src, tex);
+      this.texCache.set(src, { tex, w: img.width, h: img.height });
     };
     img.src = src;
   }
@@ -340,13 +346,23 @@ export class GalleryWebGLRenderer {
     for (const tile of tiles) {
       gl.uniform2f(this.uTileBase, tile.screenX, tile.screenY);
 
-      const tex = this.texCache.get(tile.imageSrc) ?? null;
-      if (tex) {
-        gl.bindTexture(gl.TEXTURE_2D, tex);
+      const cached = this.texCache.get(tile.imageSrc) ?? null;
+      if (cached) {
+        gl.bindTexture(gl.TEXTURE_2D, cached.tex);
         gl.uniform1f(this.uHasTexture, 1.0);
+        const imgAspect = cached.w / cached.h;
+        const tileAspect = tileW / tileH;
+        let scaleX = 1.0;
+        let scaleY = 1.0;
+        if (imgAspect > tileAspect) scaleX = tileAspect / imgAspect;
+        else scaleY = imgAspect / tileAspect;
+        gl.uniform2f(this.uUvScale, scaleX, scaleY);
+        gl.uniform2f(this.uUvOffset, (1.0 - scaleX) / 2.0, (1.0 - scaleY) / 2.0);
       } else {
         gl.bindTexture(gl.TEXTURE_2D, this.placeholder);
         gl.uniform1f(this.uHasTexture, 0.0);
+        gl.uniform2f(this.uUvScale, 1.0, 1.0);
+        gl.uniform2f(this.uUvOffset, 0.0, 0.0);
       }
 
       gl.drawElements(gl.TRIANGLES, INDEX_COUNT, gl.UNSIGNED_SHORT, 0);
@@ -364,8 +380,8 @@ export class GalleryWebGLRenderer {
   /** Release all GPU resources. */
   destroy(): void {
     const gl = this.gl;
-    for (const tex of this.texCache.values()) {
-      if (tex) gl.deleteTexture(tex);
+    for (const cached of this.texCache.values()) {
+      if (cached) gl.deleteTexture(cached.tex);
     }
     gl.deleteTexture(this.placeholder);
     gl.deleteBuffer(this.uvBuf);

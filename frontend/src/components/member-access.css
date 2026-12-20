@@ -1,0 +1,97 @@
+.access-recovery,
+.access-request {
+  display: grid;
+  gap: 14px;
+}
+.access-recovery .access-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 700;
+}
+.club .access-recovery form,
+.access-recovery h1,
+.club .access-request form {
+  margin: 0;
+}
+.access-code,
+.access-delete {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: #ebf6f5;
+  border-radius: 14px;
+}
+.access-code code {
+  font-size: clamp(16px, 4.5vw, 21px);
+  font-weight: 700;
+  user-select: all;
+}
+.access-code span {
+  font-size: 13px;
+}
+.access-request {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 22px;
+}
+.access-request > .club-row {
+  flex-wrap: wrap;
+}
+.access-request code {
+  color: var(--teal);
+  letter-spacing: 0.05em;
+}
+.club .access-request form {
+  background: #f0f8f7;
+  border-radius: 14px;
+  padding: 18px;
+  gap: 12px;
+}
+.club .access-request label.access-verify {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.club .access-request input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  flex: none;
+  accent-color: var(--teal);
+}
+.club .access-remove {
+  display: flex;
+  margin-top: 10px;
+}
+.club .club-person form.access-delete {
+  background: #fff4f1;
+  margin-top: 12px;
+  gap: 12px;
+}
+.club-person:has(.access-delete) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.club .access-danger {
+  color: white;
+  background: #a62828;
+  border-radius: 22px;
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.access-notice {
+  padding: 14px 18px;
+  background: #d9f4ec;
+  color: #145342;
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+@media (max-width: 580px) {
+  .club .access-tabs button {
+    font-size: 12px;
+    padding: 7px 3px;
+  }
+}

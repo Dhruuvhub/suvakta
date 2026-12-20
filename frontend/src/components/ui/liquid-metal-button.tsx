@@ -9,12 +9,14 @@ interface LiquidMetalButtonProps {
   viewMode?: "text" | "icon";
   className?: string;
   icon?: ReactNode;
+  leadingIcon?: ReactNode;
 }
 
 export function LiquidMetalButton({
   label = "Get Started",
   onClick,
   viewMode = "text",
+  leadingIcon,
   className = "",
   icon = <Sparkles size={16} style={{ color: "#1A1A1A", filter: "drop-shadow(0px 1px 1px rgba(255, 255, 255, 0.5))", transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)", transform: "scale(1)" }} />,
 }: LiquidMetalButtonProps) {
@@ -201,6 +203,7 @@ export function LiquidMetalButton({
             }}
           >
             {viewMode === "icon" && icon}
+            {viewMode === "text" && leadingIcon}
             {viewMode === "text" && (
               <span
                 style={{

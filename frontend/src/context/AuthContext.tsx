@@ -7,7 +7,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, ApiError, setStoredToken, clearStoredToken, getStoredToken } from "@/lib/api";
+import {
+  api,
+  ApiError,
+  setStoredToken,
+  clearStoredToken,
+  getStoredToken,
+  SESSION_ENDED,
+} from "@/lib/api";
 
 export type AuthUser = {
   id: string;
@@ -18,15 +25,38 @@ export type AuthUser = {
   department: string | null;
   year: string | null;
   collegeEmail: string | null;
+  course: string | null;
+  joinedOn: string | null;
+};
+
+export type PersonalDetails = {
+  name: string;
+  avatarUrl?: string | null;
+  course?: string;
+  year?: string;
+  department?: string;
+  joinedOn?: string;
+};
+export type Registration = PersonalDetails & {
+  email: string;
+  collegeEmail: string;
+  academicDepartment?: string;
+  batch?: string;
+  password: string;
+  confirmPassword: string;
 };
 
 type AuthContextValue = {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
-  signUp: (name: string, email: string, password: string, confirmPassword: string, department: string, year: string, collegeEmail: string) => Promise<void>;
-  updateUser: (name: string, avatarUrl: string | null) => Promise<void>;
+  signIn: (
+    email: string,
+    password: string,
+    adminOnly?: boolean,
+  ) => Promise<AuthUser>;
+  signUp: (details: Registration) => Promise<void>;
+  syncProfile: (profile: AuthUser) => void;
   signOut: () => Promise<void>;
 };
 
@@ -35,6 +65,19 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const endSession = () => setUser(null);
+    const syncTabs = () => {
+      if (!getStoredToken()) endSession();
+    };
+    window.addEventListener(SESSION_ENDED, endSession);
+    window.addEventListener("storage", syncTabs);
+    return () => {
+      window.removeEventListener(SESSION_ENDED, endSession);
+      window.removeEventListener("storage", syncTabs);
+    };
+  }, []);
 
   // On mount, try to restore session from stored token
   useEffect(() => {
@@ -58,35 +101,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string) => {
+  const signIn = useCallback(
+    async (email: string, password: string, adminOnly = false) => {
+      const data = await api.post<{ accessToken: string; user: AuthUser }>(
+        "/api/auth/signin",
+        { email, password, adminOnly },
+      );
+      setStoredToken(data.accessToken);
+      setUser(data.user);
+      return data.user;
+    },
+    [],
+  );
+
+  const signUp = useCallback(async (details: Registration) => {
     const data = await api.post<{ accessToken: string; user: AuthUser }>(
-      "/api/auth/signin",
-      { email, password }
+      "/api/auth/signup",
+      details,
     );
     setStoredToken(data.accessToken);
     setUser(data.user);
   }, []);
 
-  const signUp = useCallback(
-    async (name: string, email: string, password: string, confirmPassword: string, department: string, year: string, collegeEmail: string) => {
-      const data = await api.post<{ accessToken: string; user: AuthUser }>(
-        "/api/auth/signup",
-        { name, email, password, confirmPassword, department, year, collegeEmail }
-      );
-      setStoredToken(data.accessToken);
-      setUser(data.user);
-    },
-    []
+  const syncProfile = useCallback(
+    (profile: AuthUser) =>
+      setUser((current) => (current?.id === profile.id ? profile : current)),
+    [],
   );
-
-  const updateUser = useCallback(async (name: string, avatarUrl: string | null) => {
-    const data = await api.put<{ user: AuthUser }>("/api/auth/profile", {
-      name,
-      avatarUrl,
-    });
-    setUser(data.user);
-  }, []);
-
   const signOut = useCallback(async () => {
     try {
       await api.post("/api/auth/signout");
@@ -104,10 +145,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       signIn,
       signUp,
-      updateUser,
+      syncProfile,
       signOut,
     }),
-    [user, isLoading, signIn, signUp, updateUser, signOut]
+    [user, isLoading, signIn, signUp, syncProfile, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
