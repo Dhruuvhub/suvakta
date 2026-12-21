@@ -44,7 +44,7 @@ export function RecapGalleryOverlay({ open, onClose }: RecapGalleryOverlayProps)
     lenis?.stop();
     dialog.showModal();
     // Leave part of each neighbouring photo visible on tall phone screens.
-    const resize = () => setCardHeight(Math.min(0.5, 0.54 * dialog.clientWidth / dialog.clientHeight));
+    const resize = () => setCardHeight(Math.min(0.5, 0.82 * dialog.clientWidth / dialog.clientHeight));
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(dialog);

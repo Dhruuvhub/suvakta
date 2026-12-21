@@ -111,6 +111,15 @@
   html {
     overflow-x: clip;
     scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  @media (pointer: coarse) {
+    a, button, summary, label, input, select, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: rgb(34 96 100 / 12%);
+    }
   }
 
   * {
@@ -225,7 +234,7 @@
     justify-content: safe center;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4.5rem clamp(1rem, 5vw, 1.75rem) 1.5rem;
+    padding: 4.5rem clamp(1rem, 5vw, 1.75rem) max(1.5rem, env(safe-area-inset-bottom));
   }
 
   .sg-nav .menu-list {

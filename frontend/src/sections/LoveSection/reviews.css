@@ -1,0 +1,49 @@
+/* Keep the sticky stack in view when there isn't room for the title above it. */
+@media (orientation: landscape) and (max-height: 625px) and (min-width: 540px) {
+  .review-layout {
+    display: grid;
+    grid-template-columns: 33% minmax(0, 1fr);
+    gap: 4%;
+    align-items: start;
+    max-width: 860px;
+    padding-inline: 3vw;
+  }
+
+  .review-title {
+    padding-top: calc(50svh - 1rem);
+  }
+
+  .review-title h2 {
+    flex-direction: column;
+    gap: 6px;
+    font-size: clamp(28px, 5vw, 48px);
+  }
+
+  .review-title h2 span {
+    font-size: inherit;
+    padding: 4px 12px;
+  }
+
+  .review-stack {
+    margin-top: 0;
+  }
+
+  .review-stack > div {
+    padding-top: max(86px, 50svh - 74px);
+  }
+
+  .review-stack figure {
+    min-height: clamp(208px, 56svh, 248px);
+    padding: 15px 20px;
+    border-radius: 28px;
+    gap: 8px;
+  }
+
+  .review-stack blockquote {
+    font-size: clamp(14px, 2.4vw, 18px);
+  }
+
+  .review-stack figure > div {
+    padding-top: 6px;
+  }
+}

@@ -27,20 +27,22 @@ export function GalleryLightbox({
     const backdrop = backdropRef.current;
     const wrap = imgWrapRef.current;
 
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const TARGET_W = Math.min(vw * 0.9, 1100);
-    const TARGET_H = Math.min(vh * 0.88, 760);
-    const finalX = (vw - TARGET_W) / 2;
-    const finalY = (vh - TARGET_H) / 2;
+    const bounds = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const width = Math.min(vw * 0.9, 1100);
+      const height = Math.min(vh * 0.88, 760, vw < 768 ? width * 1.18 : Infinity);
+      return { x: (vw - width) / 2, y: (vh - height) / 2, width, height };
+    };
+    const target = bounds();
 
     gsap.set(backdrop, { autoAlpha: 0 });
     gsap.set(wrap, {
       autoAlpha: 0,
-      x: originRect ? originRect.left : finalX,
-      y: originRect ? originRect.top : finalY,
-      width: originRect ? originRect.width : TARGET_W,
-      height: originRect ? originRect.height : TARGET_H,
+      x: originRect?.left ?? target.x,
+      y: originRect?.top ?? target.y,
+      width: originRect?.width ?? target.width,
+      height: originRect?.height ?? target.height,
       borderRadius: "20px",
     });
 
@@ -50,10 +52,7 @@ export function GalleryLightbox({
         wrap,
         {
           autoAlpha: 1,
-          x: finalX,
-          y: finalY,
-          width: TARGET_W,
-          height: TARGET_H,
+          ...target,
           borderRadius: "16px",
           duration: 0.55,
           ease: "expo.out",
@@ -61,7 +60,15 @@ export function GalleryLightbox({
         "<0.05"
       );
 
-    return () => { tl.kill(); };
+    const resize = () => {
+      tl.progress(1);
+      gsap.set(wrap, bounds());
+    };
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("resize", resize);
+      tl.kill();
+    };
   }, [isOpen, originRect]);
 
   // Close animation helper

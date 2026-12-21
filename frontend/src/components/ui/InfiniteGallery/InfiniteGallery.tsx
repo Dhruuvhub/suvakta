@@ -39,7 +39,7 @@ function getResponsiveConfig(vw: number) {
       maxDist: 600,
       blurMax: 0.007, 
       caMax: 0.002, 
-      instructionText: "DRAG TO EXPLORE"
+      instructionText: "DRAG TO EXPLORE · TAP TO OPEN"
     };
   }
   
@@ -67,6 +67,7 @@ export function InfiniteGallery() {
   const [showInstruction, setShowInstruction] = useState(true);
 
   const tiles     = useRef<TileData[]>([]);
+  const needsDraw = useRef(true);
   const tickerRef = useRef<gsap.TickerCallback | null>(null);
 
   const [lightboxImage, setLightboxImage] = useState<GalleryImage | null>(null);
@@ -79,6 +80,9 @@ export function InfiniteGallery() {
     const container = containerRef.current;
     const renderer  = rendererRef.current;
     if (!container || !renderer) return;
+    // Leave the last frame on screen while the gallery is idle.
+    if (!needsDraw.current && !velX.current && !velY.current) return;
+    needsDraw.current = false;
 
     const vpW = container.clientWidth;
     const vpH = container.clientHeight;
@@ -134,11 +138,6 @@ export function InfiniteGallery() {
     const config = getResponsiveConfig(vpW);
     setInstructionText(config.instructionText);
 
-    const isMobile = vpW < 1024;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
-    canvas.width  = Math.round(vpW * dpr);
-    canvas.height = Math.round(vpH * dpr);
-
     const STRIDE_X = config.tileW + config.gap;
     const STRIDE_Y = config.tileH + config.gap;
     const TOTAL_W = COLS * STRIDE_X;
@@ -158,7 +157,8 @@ export function InfiniteGallery() {
     try {
       renderer = new GalleryWebGLRenderer(canvas);
       rendererRef.current = renderer;
-      for (const img of GALLERY_IMAGES) renderer.loadTexture(img.src);
+      const invalidate = () => { needsDraw.current = true; };
+      for (const img of GALLERY_IMAGES) renderer.loadTexture(img.src, invalidate);
     } catch (err) {
       console.error("[InfiniteGallery] WebGL init failed:", err);
       return;
@@ -167,7 +167,14 @@ export function InfiniteGallery() {
     const ro = new ResizeObserver(entries => {
       const { width, height } = entries[0].contentRect;
       renderer.resize(width, height);
-      setInstructionText(getResponsiveConfig(width).instructionText);
+      const next = getResponsiveConfig(width);
+      // Wrapped tiles must keep their grid positions when the phone rotates.
+      for (const tile of tiles.current) {
+        tile.wrapOffsetX = (tile.virtualCol - tile.col) * (next.tileW + next.gap);
+        tile.wrapOffsetY = (tile.virtualRow - tile.row) * (next.tileH + next.gap);
+      }
+      needsDraw.current = true;
+      setInstructionText(next.instructionText);
     });
     ro.observe(container);
 
@@ -209,6 +216,7 @@ export function InfiniteGallery() {
     if (Math.abs(velY.current) > maxVel) velY.current = Math.sign(velY.current) * maxVel;
     
     panX.current += dx; panY.current += dy;
+    needsDraw.current = true;
     lastPointerX.current = e.clientX; lastPointerY.current = e.clientY;
   }, [showInstruction]);
 

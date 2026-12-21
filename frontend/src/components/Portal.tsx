@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { LogOut, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { PhotoButton } from "./ProfilePhoto";
@@ -118,11 +118,11 @@ export function Portal({
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   return (
-    <div className="club">
+    <div className={guest ? "club" : "club club-signed-in"}>
       <header>
         <div className="club-wrap club-bar">
           <Link to="/" className="club-brand">
-            <img alt="" src="/logo.png" />
+            <img alt="" src="/assets/mobile/logo.webp" />
             Suvakta
           </Link>
           {guest ? (
@@ -132,18 +132,20 @@ export function Portal({
           ) : (
             <>
               <nav aria-label="Member navigation">
-                {user?.role === "admin" ? (
-                  <NavLink to="/admin">Admin</NavLink>
-                ) : (
-                  <NavLink to="/dashboard">Dashboard</NavLink>
-                )}
-                <NavLink to="/leaderboard">Leaderboard</NavLink>
-                <span className="club-profile-link">
-                  {user?.avatarUrl && (
-                    <Avatar src={user.avatarUrl} memberId={user.id} rank={rank} />
+                <div className="club-destinations">
+                  {user?.role === "admin" ? (
+                    <NavLink to="/admin"><Settings aria-hidden />Admin</NavLink>
+                  ) : (
+                    <NavLink to="/dashboard"><LayoutDashboard aria-hidden />Dashboard</NavLink>
                   )}
-                  <NavLink to="/profile">My profile</NavLink>
-                </span>
+                  <NavLink to="/leaderboard"><Trophy aria-hidden />Leaderboard</NavLink>
+                  <NavLink to="/profile"><UserRound aria-hidden />My profile</NavLink>
+                </div>
+                {user?.avatarUrl && (
+                  <span className="club-profile-link">
+                    <Avatar src={user.avatarUrl} memberId={user.id} rank={rank} />
+                  </span>
+                )}
               </nav>
               <button
                 className="club-link"

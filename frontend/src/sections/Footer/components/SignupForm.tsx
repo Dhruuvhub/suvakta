@@ -8,15 +8,19 @@ export const SignupForm = () => {
       <div className="flex w-full flex-col gap-y-[11.5385px] md:flex-row md:gap-x-[10.6667px] md:gap-y-[10.6667px]">
         <input
           name="name"
+          aria-label="First name"
+          autoComplete="given-name"
           placeholder="First Name"
           type="text"
-          className="block h-12 w-full rounded-[7.69231px] border border-suvakta-900 bg-white px-5 text-[15.3846px] font-bold leading-[15.3846px] md:h-[46.2222px] md:rounded-[7.11111px] md:px-[17.7778px] md:text-[14.2222px] md:leading-[14.2222px]"
+          className="block h-12 w-full rounded-lg border border-suvakta-900 bg-white px-5 text-base font-bold md:h-[46.2222px] md:rounded-[7.11111px] md:px-[17.7778px] md:text-[14.2222px] md:leading-[14.2222px]"
         />
         <input
           name="email"
+          aria-label="Email"
+          autoComplete="email"
           placeholder="Email"
           type="email"
-          className="block h-12 w-full rounded-[7.69231px] border border-suvakta-900 bg-white px-5 text-[15.3846px] font-bold leading-[15.3846px] md:h-[46.2222px] md:rounded-[7.11111px] md:px-[17.7778px] md:text-[14.2222px] md:leading-[14.2222px]"
+          className="block h-12 w-full rounded-lg border border-suvakta-900 bg-white px-5 text-base font-bold md:h-[46.2222px] md:rounded-[7.11111px] md:px-[17.7778px] md:text-[14.2222px] md:leading-[14.2222px]"
         />
       </div>
       <div className="w-full">

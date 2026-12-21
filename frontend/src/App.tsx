@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { MemberRanks } from "@/components/RankFrame";
 import { useClubData } from "@/components/Portal";
@@ -16,7 +16,11 @@ import { LeaderboardPage } from "@/pages/LeaderboardPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { AdminPage } from "@/pages/AdminPage";
-import { GalleryPage } from "@/pages/GalleryPage";
+
+// Only load the WebGL gallery and its slider when someone opens the gallery.
+const GalleryPage = lazy(() =>
+  import("@/pages/GalleryPage").then(({ GalleryPage }) => ({ default: GalleryPage })),
+);
 
 // The dashboard and leaderboard already return ranks with their own data.
 function RankedPages() {
@@ -42,7 +46,11 @@ function AppRoutes() {
       <Routes>
         <Route element={<RankedPages />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/gallery" element={
+            <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center bg-[#090909] text-white">Loading gallery…</div>}>
+              <GalleryPage />
+            </Suspense>
+          } />
           <Route path="/admin/members/:memberId" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute><AdminPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

@@ -59,14 +59,15 @@ export const SpeakerCard = (props: SpeakerCardProps) => {
 
   return (
     <div
-      className={`section-copy relative mx-auto w-[min(82vw,340px)] min-w-0 md:w-full ${props.className ?? ""}`}
+      className={`section-copy relative mx-auto grid w-full min-w-0 max-w-lg grid-cols-[32%_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-suvakta-900 bg-white p-3 shadow-[0_4px_0_#173d4126] md:block md:max-w-none md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none ${props.className ?? ""}`}
     >
-      <div className="relative flex w-full flex-col items-center">
-        <div className="relative z-[2] mb-[-21.1538px] flex h-[42.3077px] items-center justify-center rounded-[7.69231px] border border-suvakta-900 bg-white px-[15.3846px] md:mb-[-19.5556px] md:h-[39.1111px] md:px-[14.2222px] md:rounded-[7.11111px]">
+      <div className="relative contents w-full flex-col items-center md:flex">
+        <div className="relative z-[2] hidden items-center justify-center border border-suvakta-900 bg-white md:mb-[-19.5556px] md:flex md:h-[39.1111px] md:px-[14.2222px] md:rounded-[7.11111px]">
           <span className="text-center font-bold">{props.category}</span>
         </div>
         <div className="relative w-full">
           {/* Hanging strings */}
+          <div className="hidden md:contents">
           <div className="absolute bottom-full left-0 z-0 h-[150vh] w-[1px] bg-suvakta-900/15" />
           <div className="absolute bottom-full right-0 z-0 h-[150vh] w-[1px] bg-suvakta-900/15" />
           <div className="absolute top-full left-0 z-0 h-[150vh] w-[1px] bg-suvakta-900/15" />
@@ -75,31 +76,42 @@ export const SpeakerCard = (props: SpeakerCardProps) => {
           <div className="absolute left-full top-0 z-[1] h-[17.3077px] w-[17.3077px] -translate-x-1/2 -translate-y-1/2 border border-suvakta-900 bg-white md:h-4 md:w-4" />
           <div className="absolute left-0 top-full z-[1] h-[17.3077px] w-[17.3077px] -translate-x-1/2 -translate-y-1/2 border border-suvakta-900 bg-white md:h-4 md:w-4" />
           <div className="absolute left-full top-full z-[1] h-[17.3077px] w-[17.3077px] -translate-x-1/2 -translate-y-1/2 border border-suvakta-900 bg-white md:h-4 md:w-4" />
-          
+          </div>
           <div
             ref={containerRef}
-            className="relative border border-suvakta-900 bg-white shadow-[rgba(0,0,0,0.15)_5.76923px_5.76923px_0px_0px] md:shadow-[rgba(0,0,0,0.15)_5.33333px_5.33333px_0px_0px]"
+            className="relative overflow-hidden rounded-xl border border-suvakta-900 bg-white md:overflow-visible md:rounded-none md:shadow-[rgba(0,0,0,0.15)_5.33333px_5.33333px_0px_0px]"
             style={{ cursor: "url('https://c.animaapp.com/mrxuckkzwKTRkk/assets/icon-28.svg'), pointer" }}
           >
             <div className="pt-[112.5%]" />
-            <img
-              src={props.imageUrl}
-              loading="lazy"
-              decoding="async"
-              alt={props.speakerName}
-              className="pointer-events-none absolute left-0 top-0 h-full w-full max-w-full object-cover"
-            />
+            <picture>
+              <source
+                media="(max-width: 767px)"
+                type="image/webp"
+                srcSet={props.imageUrl.replace("/homepage/", "/mobile/").replace(".png", ".webp")}
+              />
+              <img
+                src={props.imageUrl}
+                loading="lazy"
+                decoding="async"
+                alt={props.speakerName}
+                className="pointer-events-none absolute left-0 top-0 h-full w-full max-w-full object-cover"
+              />
+            </picture>
             
             {/* The single magnetic tag */}
             <div
               ref={tagRef}
-              className="pointer-events-none absolute bottom-[15.3846px] left-1/2 z-[10] flex h-[34.6154px] items-center justify-center rounded-[19.2308px] border-2 border-solid border-suvakta-900 bg-[#EE7A43] px-[11.5385px] text-white md:bottom-[14.2222px] md:h-8 md:px-[10.6667px] md:rounded-[17.7778px]"
+              className="pointer-events-none absolute left-1/2 z-[10] hidden items-center justify-center border-2 border-solid border-suvakta-900 bg-[#EE7A43] text-white md:flex md:bottom-[14.2222px] md:h-8 md:px-[10.6667px] md:rounded-[17.7778px]"
             >
               <span className="font-bold whitespace-nowrap">{props.speakerName}</span>
             </div>
           </div>
         </div>
-        <div className="mt-[-1.92308px] w-[calc(100%_-_24px)] border border-suvakta-900 bg-white px-[15.3846px] py-3 text-center md:mt-[-1.77778px] md:w-[calc(100%_-_42.6667px)] md:px-[14.2222px] md:py-[17.7778px]">
+        <div className="border-suvakta-900 bg-white md:mt-[-1.77778px] md:w-[calc(100%_-_42.6667px)] md:border md:px-[14.2222px] md:py-[17.7778px] md:text-center">
+          <div className="mb-2 md:hidden">
+            <span className="text-xs font-bold uppercase tracking-wide text-suvakta-600">{props.category}</span>
+            <h3 className="text-base font-bold leading-tight">{props.speakerName}</h3>
+          </div>
           <p className="text-sm leading-5 md:text-[15.1111px] md:leading-[19.6444px]">
             {props.description}
           </p>

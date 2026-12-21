@@ -81,7 +81,7 @@ export function DashboardPage() {
             ["College email", record?.profile.collegeEmail],
             ["Joined Suvakta", user?.joinedOn && displayDate(user.joinedOn)],
           ].map(([label, value]) => (
-            <div key={label}>
+            <div key={label} className={label === "College email" ? "club-email" : undefined}>
               <dt>{label}</dt>
               <dd>{value || "—"}</dd>
             </div>

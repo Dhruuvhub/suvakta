@@ -15,7 +15,9 @@ export const BrandLogo = () => {
         className="pointer-events-auto flex min-h-11 w-[min(156px,38vw)] items-center justify-center md:w-[172px]"
       >
         <img
-          src="/suvakta-wordmark.png"
+          src="/assets/mobile/suvakta-wordmark.webp"
+          width={540}
+          height={115}
           alt="Suvakta"
           className={logoClass}
           draggable={false}

@@ -150,10 +150,48 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 767px), (pointer: coarse) {
   .morph-slider-btn {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .morph-slider-controls {
+    padding-inline: 8px;
+  }
+
+  .morph-slider-indicators {
+    bottom: 4px;
+    padding: 12px 8px;
+    gap: 0;
+  }
+
+  .morph-slider-dot {
+    position: relative;
+    flex: 1;
+    max-width: 24px;
+    height: 24px;
+    background: none;
+  }
+
+  .morph-slider-dot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: 6px;
+    width: 6px;
+    background: #ffffff88;
+    border-radius: 50%;
+  }
+
+  .morph-slider-dot.is-active {
+    background: none;
+  }
+
+  .morph-slider-dot.is-active::before {
+    background: white;
+    box-shadow: 0 0 0 2px #ffffff66;
   }
 
   .morph-slider-caption-text {

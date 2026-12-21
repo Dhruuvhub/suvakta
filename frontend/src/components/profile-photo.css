@@ -142,3 +142,31 @@ button.club-avatar:focus-visible,
   height: 100%;
   object-fit: cover;
 }
+@media (max-width: 767px), (pointer: coarse) {
+  .portrait-panel {
+    gap: 10px;
+    padding: 14px;
+  }
+  .portrait-panel button,
+  .portrait-zoom input {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .portrait-panel h2 {
+    font-size: 19px;
+  }
+}
+@media (min-width: 540px) and (max-height: 500px) {
+  .portrait-dialog:has(.portrait-frame) {
+    width: min(670px, calc(100vw - 24px));
+  }
+  .portrait-panel:has(.portrait-frame) {
+    grid-template-columns: min(40vw, 100dvh - 60px) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  .portrait-panel .portrait-frame {
+    grid-area: 1 / 1 / 5 / 2;
+    max-width: none;
+    align-self: center;
+  }
+}

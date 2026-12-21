@@ -15,10 +15,10 @@ export const SpeakersSection = () => {
           Col3 — Ilja (mid) + Ross (lower)
           Mobile keeps a natural reading order via flex order.
         */}
-        <div className="flex flex-col gap-y-[clamp(1.75rem,7vw,3rem)] md:grid md:grid-cols-3 md:items-start md:gap-x-[56.8889px] md:gap-y-0">
+        <div className="flex flex-col gap-y-4 md:grid md:grid-cols-3 md:items-start md:gap-x-[56.8889px] md:gap-y-0">
           {/* Column 1 */}
           <div className="contents md:flex md:flex-col md:gap-y-[56.8889px] md:pt-[88.8889px]">
-            <div className="order-1 md:order-none">
+            <div className="order-1 mb-2 md:order-none md:mb-0">
               <SectionIntro />
             </div>
             <div className="order-4 md:order-none">

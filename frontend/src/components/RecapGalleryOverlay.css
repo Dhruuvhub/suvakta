@@ -54,7 +54,7 @@
 @media (max-width: 640px) {
   .recap-dialog { width: 100vw; height: 100dvh; border: none; border-radius: 0; }
   .recap-heading { left: 5%; }
-  .recap-close { right: 4%; }
+  .recap-close { right: 4%; width: 44px; height: 44px; }
 }
 @media (max-height: 480px) {
   .recap-dialog .flex-carousel__caption { top: 77%; gap: 3px; }

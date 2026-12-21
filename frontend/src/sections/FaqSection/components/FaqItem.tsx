@@ -54,7 +54,7 @@ export const FaqItem = (props: FaqItemProps) => {
         }`}
       >
         <div className="flex h-[100000%] flex-col overflow-hidden pt-[7.69231px] md:pt-[7.11111px]">
-          <div className="px-[23.0769px] pb-[23.0769px] md:px-[21.3333px] md:pb-[21.3333px]">
+          <div className="px-2 pb-4 md:px-[21.3333px] md:pb-[21.3333px]">
             <div className="relative mt-[7.69231px] rounded-[15.3846px] border border-solid border-suvakta-900 bg-white px-[15.3846px] pb-[23.0769px] pt-[15.3846px] shadow-[rgba(0,0,0,0.15)_5.76923px_5.76923px_0px_0px] md:mt-[7.11111px] md:rounded-[14.2222px] md:px-[14.2222px] md:pb-[21.3333px] md:pt-[14.2222px] md:shadow-[rgba(0,0,0,0.15)_5.33333px_5.33333px_0px_0px]">
               {props.answer}
             </div>
@@ -63,7 +63,7 @@ export const FaqItem = (props: FaqItemProps) => {
       </div>
 
       {/* Question bar — always at the bottom */}
-      <div className="relative z-20 flex items-center justify-between gap-4 rounded-[12.5px] border border-suvakta-900 bg-[#FFAE1C] py-[15.3846px] pl-[23.0769px] pr-[15.3846px] md:rounded-[7.11111px] md:py-[14.2222px] md:pl-[21.3333px] md:pr-[14.2222px]">
+      <div className="relative z-20 flex items-center justify-between gap-2 rounded-xl border border-suvakta-900 bg-[#FFAE1C] py-2 pl-4 pr-1 md:gap-4 md:rounded-[7.11111px] md:py-[14.2222px] md:pl-[21.3333px] md:pr-[14.2222px]">
         <h3 className="min-w-0 flex-1 text-left font-bold leading-snug">
           <strong>{props.question}</strong>
         </h3>

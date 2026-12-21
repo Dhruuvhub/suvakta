@@ -16,14 +16,17 @@ export const HeroHeading = () => {
           className="m-0 max-w-full border-0 bg-transparent p-0"
           aria-label="Home of Euridite Sirens"
         >
-          <img
-            src="/assets/homepage/title.png"
-            width={3168}
-            height={382}
-            alt="Home of Euridite Sirens"
-            className={phraseImgClass}
-            draggable={false}
-          />
+          <picture>
+            <source media="(max-width: 767px)" type="image/webp" srcSet="/assets/mobile/title.webp" />
+            <img
+              src="/assets/homepage/title.png"
+              width={3168}
+              height={382}
+              alt="Home of Euridite Sirens"
+              className={phraseImgClass}
+              draggable={false}
+            />
+          </picture>
         </button>
       </h1>
       <div

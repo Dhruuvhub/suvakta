@@ -167,7 +167,7 @@
     flex-wrap: nowrap;
   }
   .review-wrap .club-hero .club-photo {
-    padding-top: 10px;
+    padding-top: 8px;
   }
   .review-totals {
     margin-bottom: 18px;
@@ -193,5 +193,22 @@
   .review-fields dd,
   .review-pair {
     font-size: 14px;
+  }
+  .review-fields .review-wide {
+    grid-column: 1 / -1;
+  }
+  .club .review-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .review-wrap summary {
+    padding-block: 12px;
+    margin-block: -10px;
+  }
+  .review-wrap details[open] summary {
+    margin-bottom: 0;
+  }
+  .club .review-editor {
+    gap: 14px;
   }
 }

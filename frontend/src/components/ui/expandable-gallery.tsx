@@ -73,7 +73,7 @@ export function ExpandableGallery() {
                 src={photo.src}
                 alt={photo.alt}
                 className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 draggable={false}
               />
@@ -83,7 +83,7 @@ export function ExpandableGallery() {
       </div>
 
       {/* ── "Go to gallery" Button matching Navbar TicketButton website design ── */}
-      <div className="relative z-10 mt-6 flex justify-center md:mt-8">
+      <div className="relative z-10 mt-6 flex justify-center max-md:[&>a]:min-h-11 md:mt-8">
         <a
           href="/gallery"
           className="relative flex h-[42.3077px] max-w-full items-center justify-center rounded-[153.846px] border-2 border-suvakta-900 bg-suvakta-accent px-[19.2308px] pb-[1.53846px] text-[15.3846px] font-normal leading-[15.3846px] text-suvakta-900 shadow-[rgba(0,0,0,0.32)_0px_3.84615px_0px_0px] transition-all hover:shadow-[rgba(0,0,0,0.55)_0px_0px_0px_0px] md:h-[39.1111px] md:rounded-[142.222px] md:px-[17.7778px] md:pb-[1.42222px] md:text-[14.2222px] md:leading-[14.2222px] md:shadow-[rgba(0,0,0,0.32)_0px_3.55556px_0px_0px]"

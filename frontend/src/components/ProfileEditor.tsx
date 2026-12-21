@@ -135,7 +135,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               <h2>Personal details</h2>
               <dl className="review-fields">
                 {(Object.keys(fields) as (keyof typeof fields)[]).map((k) => (
-                  <div key={k}>
+                  <div key={k} className={k === "collegeEmail" || k === "name" ? "review-wide" : undefined}>
                     <dt>{fields[k]}</dt>
                     <dd>
                       {k === "joinedOn" && profile[k]
@@ -376,12 +376,13 @@ function Editor({
           Count each MUN once, including those you won. Your approved attendance
           and win totals determine your leaderboard score.
         </p>
-        <div className="club-grid">
+        <div className="club-grid review-counts">
           {(Object.keys(counts) as (keyof typeof counts)[]).map((k) => (
             <label key={k}>
               {counts[k]}
               <input
                 type="number"
+                inputMode="numeric"
                 name={k}
                 min={0}
                 max={100000}

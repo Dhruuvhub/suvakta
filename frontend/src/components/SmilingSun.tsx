@@ -35,6 +35,7 @@ export function SmilingSun({ className, lookRange = 0.11 }: SmilingSunProps) {
 
       target.current.x = (dx / dist) * strength * max;
       target.current.y = (dy / dist) * strength * max;
+      if (!raf.current) raf.current = requestAnimationFrame(tick);
     };
 
     const tick = () => {
@@ -43,15 +44,17 @@ export function SmilingSun({ className, lookRange = 0.11 }: SmilingSunProps) {
       if (faceRef.current) {
         faceRef.current.style.transform = `translate(calc(-50% + ${current.current.x.toFixed(2)}px), calc(-50% + ${current.current.y.toFixed(2)}px))`;
       }
-      raf.current = requestAnimationFrame(tick);
+      const moving = Math.abs(target.current.x - current.current.x) > 0.01 ||
+        Math.abs(target.current.y - current.current.y) > 0.01;
+      raf.current = moving ? requestAnimationFrame(tick) : 0;
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    raf.current = requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf.current);
+      raf.current = 0;
     };
   }, [lookRange]);
 

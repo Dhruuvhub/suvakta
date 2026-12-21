@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
+import { X } from "lucide-react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { NAV_LINKS } from "@/sections/Navbar/navLinks";
@@ -193,7 +194,7 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
       <section className="fullscreen-menu-container">
         <div data-nav="closed" className="sg-nav nav-overlay-wrapper">
           <div className="overlay" onClick={onClose} />
-          <nav className="menu-content">
+          <nav id="mobile-nav-panel" className="menu-content" aria-label="Site navigation">
             <div className="menu-bg">
               <div className="backdrop-layer first" />
               <div className="backdrop-layer second" />
@@ -266,6 +267,14 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
             </div>
 
             <div className="menu-content-wrapper">
+              <button
+                type="button"
+                className="touch-target absolute left-4 top-3 rounded-full border border-white/40 text-white active:bg-white/20"
+                aria-label="Close navigation"
+                onClick={onClose}
+              >
+                <X size={20} aria-hidden />
+              </button>
               <ul className="menu-list">
                 {links.map(({ label, to, action }, index) => {
                   const href =

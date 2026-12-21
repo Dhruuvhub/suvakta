@@ -292,13 +292,14 @@ export class GalleryWebGLRenderer {
   }
 
   /** Begin async loading a texture. Placeholder shown until ready. */
-  loadTexture(src: string): void {
+  loadTexture(src: string, onReady: () => void): void {
     if (this.texCache.has(src)) return;
     this.texCache.set(src, null);
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
+      if (!this.texCache.has(src)) return;
       const gl  = this.gl;
       const tex = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -310,6 +311,7 @@ export class GalleryWebGLRenderer {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       this.texCache.set(src, { tex, w: img.width, h: img.height });
+      onReady();
     };
     img.src = src;
   }
@@ -371,7 +373,7 @@ export class GalleryWebGLRenderer {
 
   /** Call when the container element resizes. */
   resize(cssW: number, cssH: number): void {
-    const dpr    = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, cssW < 1024 ? 1.5 : 2);
     const canvas = this.gl.canvas as HTMLCanvasElement;
     canvas.width  = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
@@ -383,6 +385,7 @@ export class GalleryWebGLRenderer {
     for (const cached of this.texCache.values()) {
       if (cached) gl.deleteTexture(cached.tex);
     }
+    this.texCache.clear();
     gl.deleteTexture(this.placeholder);
     gl.deleteBuffer(this.uvBuf);
     gl.deleteBuffer(this.idxBuf);

@@ -7,10 +7,6 @@ export const FooterSignup = () => {
         <h2 className="font-sugar_peachy text-[clamp(1.75rem,8vw,3rem)] leading-[1.1] md:text-[57.7778px] md:leading-[52px]">
           See you there!
         </h2>
-        <p>
-          Reach out to Isabel at isabel@designsie.co.uk if you have any
-          questions.
-        </p>
       </div>
       <div className="flex w-full min-w-0 max-w-[min(100%,28.8rem)] flex-col text-center md:max-w-[426.667px] md:text-start">
         <SignupForm />
