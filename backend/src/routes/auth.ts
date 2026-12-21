@@ -53,10 +53,10 @@ router.post("/signup", async (req: Request, res: Response) => {
       return;
     }
     if (!text(course) || !text(department) || !text(year, 32) || !validDate(joinedOn) || joinedOn > today()) {
-      res.status(400).json({ error: "Enter your course, department, year and a valid joining date." });
+      res.status(400).json({ error: "Enter your course, position, year and a valid joining date." });
       return;
     }
-    if ((academicDepartment && !text(academicDepartment)) || (batch && !text(batch))) return void res.status(400).json({error:"Check department and batch."});
+    if ((academicDepartment && !text(academicDepartment)) || (batch && !text(batch))) return void res.status(400).json({error:"Check academic department and batch."});
     if (!validPhoto(avatarUrl)) {
       res.status(400).json({ error: photoError });
       return;

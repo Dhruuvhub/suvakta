@@ -5,7 +5,7 @@ import { Camera, Crop as CropIcon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Avatar, Portal } from "./Portal";
 
-const departments = [
+const usgDepartments = [
   "Delegate Affairs",
   "Conference Affairs",
   "Logistics",
@@ -19,7 +19,13 @@ const departments = [
   "Hospitality",
   "Media",
   "Communications",
-].map((name) => "USG " + name);
+];
+
+const positions = [
+  "Secretary General",
+  "Director General",
+  ...usgDepartments.map((name) => "USG " + name),
+];
 
 const photoLimit = 500_000;
 const photoError = `Choose a JPEG, PNG or WebP photo under ${photoLimit / 1000} KB.`;
@@ -135,13 +141,13 @@ export function MemberForm() {
               </select>
             </label>
             <label>
-              Club department
+              Position
               <select defaultValue="" name="department" required>
                 <option value="" disabled>
-                  Select department
+                  Select position
                 </option>
-                {departments.map((d) => (
-                  <option key={d}>{d}</option>
+                {positions.map((position) => (
+                  <option key={position}>{position}</option>
                 ))}
               </select>
             </label>

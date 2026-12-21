@@ -19,7 +19,7 @@ export const fields = {
   academicDepartment: "Academic department",
   year: "Year of study",
   batch: "Batch",
-  department: "Club department",
+  department: "Position",
   designation: "Society designation",
   joinedOn: "Joined Suvakta on",
 };

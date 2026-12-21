@@ -74,7 +74,7 @@ export function DashboardPage() {
           {[
             ["Course", user?.course],
             ["Year", user?.year],
-            ["Club department", user?.department],
+            ["Position", user?.department],
             ["Designation", record?.profile.designation],
             ["Academic department", record?.profile.academicDepartment],
             ["Batch", record?.profile.batch],
