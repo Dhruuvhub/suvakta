@@ -24,7 +24,7 @@ export const SpeakersSection = () => {
             <div className="order-4 md:order-none">
               <SpeakerCard
                 category="Treasurer"
-                imageUrl="https://i.ibb.co/5NH4xb4/Chat-GPT-Image-Aug-31-2026-02-41-25-PM.png"
+                imageUrl="/assets/homepage/treasurer.png"
                 speakerName="Ms. Eliza Sneh"
                 description={
                   <>
@@ -40,7 +40,7 @@ export const SpeakersSection = () => {
             <div className="order-2 md:order-none">
               <SpeakerCard
                 category="President"
-                imageUrl="https://i.ibb.co/1f4YkgWv/Chat-GPT-Image-Aug-31-2026-02-09-00-PM.png"
+                imageUrl="/assets/homepage/president.png"
                 speakerName="Ms. Kritika Suhani"
                 description={
                   <>
@@ -52,7 +52,7 @@ export const SpeakersSection = () => {
             <div className="order-5 md:order-none">
               <SpeakerCard
                 category="Joint Secretary"
-                imageUrl="https://i.ibb.co/NgrW6sth/Chat-GPT-Image-Aug-31-2026-02-15-00-PM.png"
+                imageUrl="/assets/homepage/joint-secretary.png"
                 speakerName="Ms. Radhika Bathla"
                 description={
                   <>
@@ -68,7 +68,7 @@ export const SpeakersSection = () => {
             <div className="order-3 md:order-none">
               <SpeakerCard
                 category="Vice president"
-                imageUrl="https://i.ibb.co/4nbYJcKX/Chat-GPT-Image-Aug-31-2026-02-18-01-PM.png"
+                imageUrl="/assets/homepage/vice-president.png"
                 speakerName="Ms. Aarya Lakhera"
                 description={
                   <>
@@ -80,7 +80,7 @@ export const SpeakersSection = () => {
             <div className="order-6 md:order-none md:mt-[71.1111px]">
               <SpeakerCard
                 category="MUN Co Ordinator"
-                imageUrl="https://i.ibb.co/ksxVVC4C/Chat-GPT-Image-Aug-31-2026-02-43-58-PM.png"
+                imageUrl="/assets/homepage/mun-coordinator.png"
                 speakerName="Aishee Majumder"
                 description={
                   <>

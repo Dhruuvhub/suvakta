@@ -17,7 +17,9 @@ export const HeroHeading = () => {
           aria-label="Home of Euridite Sirens"
         >
           <img
-            src="https://i.ibb.co/TDJ8g6V6/Picsart-26-07-28-13-11-24-526.png"
+            src="/assets/homepage/title.png"
+            width={3168}
+            height={382}
             alt="Home of Euridite Sirens"
             className={phraseImgClass}
             draggable={false}

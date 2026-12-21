@@ -84,6 +84,8 @@ export const SpeakerCard = (props: SpeakerCardProps) => {
             <div className="pt-[112.5%]" />
             <img
               src={props.imageUrl}
+              loading="lazy"
+              decoding="async"
               alt={props.speakerName}
               className="pointer-events-none absolute left-0 top-0 h-full w-full max-w-full object-cover"
             />

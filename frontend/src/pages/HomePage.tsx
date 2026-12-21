@@ -1,4 +1,3 @@
-import { FloatingBadge } from "@/components/FloatingBadge";
 import { ScrollLines } from "@/components/ScrollLines";
 import { PageIntro } from "@/components/PageIntro";
 import { Navbar } from "@/sections/Navbar";
@@ -19,7 +18,6 @@ export const HomePage = () => {
       <main className="overflow-x-clip bg-suvakta-50">
         <Navbar />
         <div className="relative overflow-x-clip">
-          <FloatingBadge />
           <div id="scroll-lines-range" className="relative">
             <ScrollLines />
             <div className="relative z-[2]">
