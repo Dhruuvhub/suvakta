@@ -57,7 +57,11 @@ export function ScrollManager() {
           if (lenis) {
             lenis.scrollTo(el, { immediate: false, offset: -80 });
           } else {
-            el.scrollIntoView({ behavior: "smooth", block: "start" });
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({
+              top: el.getBoundingClientRect().top + window.scrollY - 80,
+              behavior: reduced ? "auto" : "smooth",
+            });
           }
         }
       });

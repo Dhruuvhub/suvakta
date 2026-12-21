@@ -25,10 +25,9 @@ function clipHeroRainbowToBlueBorder() {
   const card = document.getElementById("about-blue-card");
   if (!wrap || !card) return;
 
-  const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
-  const cardTop = card.getBoundingClientRect().top + window.scrollY;
+  const wrapTop = wrap.getBoundingClientRect().top;
+  const cardTop = card.getBoundingClientRect().top;
   wrap.style.height = `${Math.max(0, cardTop - wrapTop)}px`;
-  wrap.style.overflow = "hidden";
 }
 
 /**
@@ -42,12 +41,10 @@ export function useScrollLines() {
       document.querySelector("main");
     if (!range) return;
 
-    let cleaned = false;
-    let resizeHandler: (() => void) | null = null;
     let ctx: gsap.Context | null = null;
 
     const setup = () => {
-      if (cleaned) return;
+      if (ctx) return;
 
       const rightBands = gsap.utils.toArray<SVGPathElement>(
         ".rainbow-sides--right .rainbow-band--color",
@@ -83,25 +80,10 @@ export function useScrollLines() {
       setPathLengths(sidePaths, "zero");
       setPathLengths(heroPaths, "full");
 
-      clipHeroRainbowToBlueBorder();
-      resizeHandler = () => {
-        clipHeroRainbowToBlueBorder();
-        ScrollTrigger.refresh();
-      };
-      window.addEventListener("resize", resizeHandler);
-
       const STAGGER = 0.08;
       const BAND_DUR = 1;
 
       ctx = gsap.context(() => {
-        ScrollTrigger.create({
-          trigger: range,
-          start: "top top",
-          end: "bottom bottom",
-          onUpdate: clipHeroRainbowToBlueBorder,
-          onRefresh: clipHeroRainbowToBlueBorder,
-        });
-
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -109,6 +91,8 @@ export function useScrollLines() {
             start: "top top",
             end: "bottom bottom",
             scrub: true,
+            // Both elements move together. Recalculate only on layout refresh.
+            onRefresh: clipHeroRainbowToBlueBorder,
             invalidateOnRefresh: true,
           },
         });
@@ -145,19 +129,12 @@ export function useScrollLines() {
       });
     };
 
-    const onIntroComplete = () => setup();
-    window.addEventListener("page-intro-complete", onIntroComplete);
-
-    // Fallback if intro never fires (e.g. HMR mid-session)
-    const fallback = window.setTimeout(() => {
-      if (!ctx) setup();
-    }, 4000);
+    // The intro may have already completed when returning to the homepage.
+    if (!document.getElementById("page-intro-veil")) setup();
+    window.addEventListener("page-intro-complete", setup);
 
     return () => {
-      cleaned = true;
-      window.clearTimeout(fallback);
-      window.removeEventListener("page-intro-complete", onIntroComplete);
-      if (resizeHandler) window.removeEventListener("resize", resizeHandler);
+      window.removeEventListener("page-intro-complete", setup);
       ctx?.revert();
     };
   }, []);

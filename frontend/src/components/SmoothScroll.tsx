@@ -7,16 +7,18 @@ import "lenis/dist/lenis.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const nativeScrollQuery = "(pointer: coarse), (prefers-reduced-motion: reduce)";
+
 type SmoothScrollProps = {
   children: ReactNode;
 };
 
 export function SmoothScroll({ children }: SmoothScrollProps) {
   const lenisRef = useRef<LenisRef>(null);
-  const [reducedMotion, setReducedMotion] = useState(
+  const [nativeScroll, setNativeScroll] = useState(
     () =>
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      window.matchMedia(nativeScrollQuery).matches,
   );
 
   useEffect(() => {
@@ -27,16 +29,16 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(media.matches);
+    const media = window.matchMedia(nativeScrollQuery);
+    setNativeScroll(media.matches);
 
-    const onChange = () => setReducedMotion(media.matches);
+    const onChange = () => setNativeScroll(media.matches);
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (nativeScroll) return;
 
     const update = (time: number) => {
       lenisRef.current?.lenis?.raf(time * 1000);
@@ -48,10 +50,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     return () => {
       gsap.ticker.remove(update);
     };
-  }, [reducedMotion]);
+  }, [nativeScroll]);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (nativeScroll) return;
 
     let cleanup: (() => void) | undefined;
 
@@ -80,9 +82,9 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       cancelAnimationFrame(frame);
       cleanup?.();
     };
-  }, [reducedMotion]);
+  }, [nativeScroll]);
 
-  if (reducedMotion) {
+  if (nativeScroll) {
     return <>{children}</>;
   }
 
@@ -91,17 +93,13 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       root
       ref={lenisRef}
       options={{
-        // Duration-based easing → heavier, inertia-like scroll (wheel + touch)
         autoRaf: false,
         duration: 1.75,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         wheelMultiplier: 0.8,
-        // Mobile / touch: same heavy smooth feel as desktop
-        syncTouch: true,
-        syncTouchLerp: 0.07,
-        touchInertiaExponent: 1.35,
-        touchMultiplier: 0.9,
+        // Keep touch gestures native on laptops with touchscreens, too.
+        syncTouch: false,
       }}
     >
       {children}

@@ -242,6 +242,8 @@ export function usePageIntro(lenis?: Lenis | null) {
     let spinTween: gsap.core.Tween | null = null;
     let caretTween: gsap.core.Tween | null = null;
     let completed = false;
+    let disposed = false;
+    let assetTimeout: number | undefined;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -357,55 +359,23 @@ export function usePageIntro(lenis?: Lenis | null) {
         tl.to({}, { duration: 2.5 }, "sun+=0.45");
       }
 
-      // Wait for all critical assets to fully load and decode before proceeding
+      // Offscreen lazy images can only load after the intro unlocks scrolling.
       tl.add(() => {
         tl.pause();
-
-        const waitForCriticalAssets = async () => {
-          // 1. Wait for document complete just in case
-          if (document.readyState !== "complete") {
-            await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
-          }
-
-          // 2. Wait for web fonts
-          if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
-          }
-
-          // 3. Wait for all critical images
-          const images = Array.from(document.querySelectorAll("img"));
-          const imagePromises = images.map(async (img) => {
-            if (!img.complete) {
-              await new Promise((resolve) => {
-                img.addEventListener("load", resolve, { once: true });
-                img.addEventListener("error", resolve, { once: true });
-              });
-            }
-            if ("decode" in img) {
-              await img.decode().catch(() => {});
-            }
-          });
-
-          // 4. Wait for all videos
-          const videos = Array.from(document.querySelectorAll("video"));
-          const videoPromises = videos.map((vid) => {
-            if (vid.readyState >= 3) return Promise.resolve();
-            return new Promise((resolve) => {
-              vid.addEventListener("canplay", resolve, { once: true });
-              vid.addEventListener("error", resolve, { once: true });
-            });
-          });
-
-          await Promise.all([...imagePromises, ...videoPromises]);
-
-          // 5. Ensure browser has rendered (1-2 animation frames)
-          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-
-          // Done!
-          tl.play();
-        };
-
-        waitForCriticalAssets();
+        const images = document.querySelectorAll<HTMLImageElement>(
+          '[data-intro] img:not([loading="lazy"])',
+        );
+        const ready = Promise.allSettled([
+          document.fonts.ready,
+          ...Array.from(images, (image) => image.decode()),
+        ]);
+        const limit = new Promise<void>((resolve) => {
+          assetTimeout = window.setTimeout(resolve, 1500);
+        });
+        Promise.race([ready, limit]).then(() => {
+          window.clearTimeout(assetTimeout);
+          if (!disposed) tl.play();
+        });
       });
 
       // ——— Phase 3: slide up while typing the final date ———
@@ -520,6 +490,8 @@ export function usePageIntro(lenis?: Lenis | null) {
     });
 
     return () => {
+      disposed = true;
+      window.clearTimeout(assetTimeout);
       spinTween?.kill();
       caretTween?.kill();
       ctx.revert();
