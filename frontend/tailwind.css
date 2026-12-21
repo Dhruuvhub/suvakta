@@ -141,7 +141,7 @@
   }
 
   .section-copy {
-    @apply text-[15.3846px] leading-5;
+    @apply text-[clamp(14px,3.7vw,15px)] leading-5;
     @apply md:text-[14.2222px] md:leading-[18.4889px];
   }
 
@@ -222,8 +222,10 @@
     display: flex;
     width: 100%;
     flex-direction: column;
-    justify-content: center;
-    padding: calc(71px + 1.5rem) 1.75rem 2.5rem;
+    justify-content: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4.5rem clamp(1rem, 5vw, 1.75rem) 1.5rem;
   }
 
   .sg-nav .menu-list {
@@ -249,7 +251,7 @@
 
   .sg-nav .nav-link-text {
     margin: 0;
-    font-size: clamp(1.9rem, 8.5vw, 2.6rem);
+    font-size: clamp(1.45rem, min(7.5vw, 5svh), 2.25rem);
     line-height: 1.15;
     color: #eef6f6;
     letter-spacing: 0.01em;

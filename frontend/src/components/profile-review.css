@@ -160,6 +160,26 @@
   .review-totals,
   .review-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .review-wrap .club-hero > .club-actions {
+    flex-wrap: nowrap;
+  }
+  .review-wrap .club-hero .club-photo {
+    padding-top: 10px;
+  }
+  .review-totals {
+    margin-bottom: 18px;
+  }
+  .review-totals dd {
+    font-size: 21px;
+  }
+  .review-status,
+  .club .review-saved {
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
   }
   .review-pair h3 {
     grid-column: 1/-1;
@@ -169,9 +189,6 @@
   }
   .review-totals div {
     padding: 10px 14px;
-  }
-  .review-wrap .club-hero .club-actions {
-    flex-wrap: wrap;
   }
   .review-fields dd,
   .review-pair {

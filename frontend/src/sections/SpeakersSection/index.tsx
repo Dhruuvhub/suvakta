@@ -5,7 +5,7 @@ export const SpeakersSection = () => {
   return (
     <section
       id="speakers"
-      className="section-copy relative bg-suvakta-50 py-[clamp(3.5rem,12vw,5.75rem)] md:py-[142.222px]"
+      className="section-copy relative bg-suvakta-50 py-[clamp(2rem,9vw,4rem)] md:py-[142.222px]"
     >
       <div className="section-container">
         {/*
@@ -15,7 +15,7 @@ export const SpeakersSection = () => {
           Col3 — Ilja (mid) + Ross (lower)
           Mobile keeps a natural reading order via flex order.
         */}
-        <div className="flex flex-col gap-y-[clamp(2.5rem,8vw,4.8rem)] md:grid md:grid-cols-3 md:items-start md:gap-x-[56.8889px] md:gap-y-0">
+        <div className="flex flex-col gap-y-[clamp(1.75rem,7vw,3rem)] md:grid md:grid-cols-3 md:items-start md:gap-x-[56.8889px] md:gap-y-0">
           {/* Column 1 */}
           <div className="contents md:flex md:flex-col md:gap-y-[56.8889px] md:pt-[88.8889px]">
             <div className="order-1 md:order-none">

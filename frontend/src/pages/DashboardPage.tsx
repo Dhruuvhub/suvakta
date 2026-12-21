@@ -33,7 +33,7 @@ export function DashboardPage() {
   const { data: record, status: profileStatus } = useProfileRecord();
   const user = record?.profile ?? account;
   const latest = record?.pending ?? record?.history[0];
-  const { data, status } = useClubData<Dashboard>("/api/club/dashboard");
+  const { data, status } = useClubData<Dashboard>("/api/club/dashboard", 20000);
   if (user?.role === "admin") return <Navigate to="/admin" replace />;
   const history =
     data?.events.filter((e) => e.date.slice(0, 10) <= data.today).reverse() ??
@@ -58,10 +58,10 @@ export function DashboardPage() {
   const records = [...history, ...pastEntries];
   const awards = records.filter((e) => e.result?.award || e.result?.placement);
   return (
-    <Portal>
+    <Portal rank={data?.standing?.rank}>
       <div className="club-hero">
         <div className="club-actions">
-          <Avatar src={user?.avatarUrl} />
+          <Avatar src={user?.avatarUrl} rank={data?.standing?.rank} />
           <div>
             <small>Member dashboard</small>
             <h1>{user?.name ?? "Member"}</h1>
@@ -106,7 +106,7 @@ export function DashboardPage() {
               activities
             </div>
             <div>
-              <b>{data.standing?.totalPoints ?? 0}</b>Total points
+              <b>{data.standing?.totalPoints ?? 0}</b>Leaderboard points
             </div>
             <Link to="/leaderboard">
               <b>
@@ -145,7 +145,9 @@ export function DashboardPage() {
                           ? "Attended"
                           : "Absent"}
                     </span>
-                    {e.result?.attended && <p>{e.result.points} pts</p>}
+                    {e.result?.attended && e.result.points > 0 && (
+                      <p>{e.result.points} event pts</p>
+                    )}
                   </div>
                 </div>
               ))}

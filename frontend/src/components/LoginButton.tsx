@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { useAppNavigate } from "@/hooks/useAppNavigate";
 import { LiquidMetalButton } from "@/components/ui/liquid-metal-button";
 import { PhotoButton } from "./ProfilePhoto";
+import { RankFrame } from "./RankFrame";
 import { User } from "lucide-react";
 
 /** Navbar pill for the signed-in account or the member login. */
@@ -42,15 +43,17 @@ export const LoginButton = () => {
     return (
       <div className="flex items-center gap-2">
         {user?.avatarUrl && (
-          <PhotoButton
-            src={user.avatarUrl}
-            className="portrait-home"
-            onProfile={goToProfile}
-          />
+          <RankFrame memberId={user.id}>
+            <PhotoButton
+              src={user.avatarUrl}
+              className="portrait-home"
+              onProfile={goToProfile}
+            />
+          </RankFrame>
         )}
         <LiquidMetalButton
           label="MY PROFILE"
-          className="hidden md:inline-block"
+          className="hidden lg:inline-block"
           onClick={goToProfile}
         />
         {!user?.avatarUrl && (
@@ -58,7 +61,7 @@ export const LoginButton = () => {
             label="MY PROFILE"
             viewMode="icon"
             icon={<User size={16} style={iconStyle} />}
-            className="inline-block md:hidden"
+            className="inline-block lg:hidden"
             onClick={goToProfile}
           />
         )}
@@ -70,7 +73,7 @@ export const LoginButton = () => {
     <>
       <LiquidMetalButton
         label="Members only"
-        className="hidden md:inline-block"
+        className="hidden lg:inline-block"
         onClick={() => {
           appNavigate(LOGIN_PATH);
         }}
@@ -78,7 +81,7 @@ export const LoginButton = () => {
       <LiquidMetalButton
         viewMode="icon"
         icon={<User size={16} style={iconStyle} />}
-        className="inline-block md:hidden"
+        className="inline-block lg:hidden"
         onClick={() => {
           appNavigate(LOGIN_PATH);
         }}

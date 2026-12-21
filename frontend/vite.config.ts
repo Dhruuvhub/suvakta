@@ -5,6 +5,8 @@ import path from "path";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // The reflective card loads on demand. Avoid a dev reload on its first tap.
+  optimizeDeps: { include: ["@hugeicons/react", "@hugeicons/core-free-icons"] },
   publicDir: "./static",
   // Absolute base required for Vercel / SPA deep links
   base: "/",

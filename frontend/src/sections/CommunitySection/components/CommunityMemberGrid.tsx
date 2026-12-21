@@ -20,6 +20,7 @@ function RegisteredMembers() {
         {data.members.map((member) => (
           <CommunityMemberCard
             key={member.id}
+            memberId={member.id}
             name={member.name || "Member"}
             imageUrl={photos.get(member.id)?.avatarUrl}
           />

@@ -314,6 +314,12 @@ function AdminConsole() {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
+            {!resetsOnly && !requestsOnly && (
+              <p>
+                Update MUNs attended and won in the member’s profile to change
+                their leaderboard score. Event points stay in activity history.
+              </p>
+            )}
             {!members?.length && (
               <p className="club-empty">
                 {search
@@ -341,7 +347,7 @@ function AdminConsole() {
                   >
                     <div>
                       <h3 className="club-member-name">
-                        <Avatar src={photos.get(m.id)?.avatarUrl} />
+                        <Avatar src={photos.get(m.id)?.avatarUrl} memberId={m.id} />
                         {m.name}
                       </h3>
                       <p>{m.email}</p>
@@ -454,7 +460,7 @@ function Mark({
               />
             </label>
             <label>
-              Points
+              Event points
               <input
                 name="points"
                 type="number"

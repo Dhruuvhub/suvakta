@@ -124,11 +124,14 @@ even during a pending review. **Use photo** and **Remove photo** save
 immediately. Only other profile changes require approval. Signed-in
 members can see the saved photo on the leaderboard.
 
-Career MUN totals and conferences are separate from club attendance and
-leaderboard points. The
-`/dashboard` activity history and standings are read-only. At `/admin`,
+The leaderboard uses approved career totals from each member's profile.
+Include wins in the attendance count. Admin edits take effect on save.
+Member requests take effect on approval. Conference entries, calendar
+attendance and legacy delegations do not add points separately.
+
+The `/dashboard` activity history and standings are read-only. At `/admin`,
 create a conference or activity, select the event, then save each member's
-attendance, optional award, placement and points. Attendance opens on the
+attendance, optional award, placement and event points. Attendance opens on the
 event date in India. Clearing attendance removes the result. Deleting an
 event removes every result associated with it.
 
@@ -151,8 +154,8 @@ A protected page that displays all-time standings.
 - **Path:** `/leaderboard`
 - **Features:** 
   - Requires user authentication (Protected Route).
-  - Counts approved delegation points and recorded event points. Avoid entering
-    an approved legacy delegation again as a new result.
+  - Each MUN attended earns 10 points. A win adds a 20-point bonus, for
+    30 points in total for a winning appearance.
   - Equal positive scores share a rank. Members without points remain unranked.
 
 ## ✨ Features

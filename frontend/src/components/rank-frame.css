@@ -1,0 +1,118 @@
+.rank-frame {
+  display: inline-grid;
+  position: relative;
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.rank-frame > .rank-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #30190540);
+}
+
+.rank-community {
+  width: 100%;
+}
+
+.rank-community[data-rank] {
+  width: 80%;
+  margin-block: 10%;
+}
+
+.rank-community[data-rank="1"] {
+  margin-block: 21% 6%;
+}
+
+.rank-community[data-rank] > :first-child {
+  border-radius: 50%;
+}
+
+.club-standing.club-row,
+.club-member-name:has([data-rank]) {
+  column-gap: clamp(11px, 3.6vw, 15px);
+}
+
+.club-hero .rank-frame[data-rank="2"] {
+  margin-inline: 5px;
+}
+
+.club-hero .rank-frame[data-rank="1"] {
+  margin-top: 12px;
+}
+
+.club-profile-link .rank-frame[data-rank] {
+  margin-inline: 4px;
+}
+
+.club-profile-link .rank-frame[data-rank="1"],
+.rank-frame[data-rank="1"]:has(.portrait-home) {
+  top: 4px;
+}
+
+.rank-frame[data-rank="1"] .portrait-home {
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+
+.rank-frame[data-rank="1"] .portrait-home img {
+  border-radius: 50%;
+}
+
+.rank-frame[data-rank="1"]:has(.portrait-home) .rank-art {
+  inset: 4px;
+  width: 36px;
+  height: 36px;
+}
+
+.rank-spark {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.rank-laurel {
+  transform-origin: 50px 98px;
+}
+
+.rank-medal {
+  filter: drop-shadow(0 0 4px #ff9742);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rank-crown {
+    animation: crown-float 2.6s ease-in-out infinite;
+  }
+  .rank-spark {
+    animation: rank-twinkle 2s ease-in-out infinite;
+  }
+  .rank-art > g:nth-of-type(even) .rank-spark {
+    animation-delay: -0.85s;
+  }
+  .rank-laurel {
+    animation: laurel-sway 3.5s ease-in-out infinite;
+  }
+  .rank-medal {
+    animation: medal-glow 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes crown-float {
+  50% { transform: translateY(-5px) rotate(-2deg); }
+}
+
+@keyframes rank-twinkle {
+  50% { opacity: 0.55; transform: scale(0.65) rotate(25deg); }
+}
+
+@keyframes laurel-sway {
+  50% { transform: scaleX(1.055) rotate(2deg); }
+}
+
+@keyframes medal-glow {
+  50% { filter: drop-shadow(0 0 9px #ffac54); }
+}

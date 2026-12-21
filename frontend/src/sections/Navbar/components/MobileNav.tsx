@@ -18,7 +18,7 @@ export function MobileNav() {
   }, [open]);
 
   return (
-    <div className="flex items-center md:hidden">
+    <div className="flex items-center lg:hidden">
       <button
         type="button"
         className="touch-target relative z-[410] rounded-full border border-suvakta-900 bg-suvakta-50 text-suvakta-900 shadow-[rgba(0,0,0,0.15)_0px_3px_0px_0px]"

@@ -9,10 +9,10 @@ export const AboutSection = () => {
   return (
     <section id="about" className="section-copy relative overflow-hidden border-b-2 border-suvakta-900 bg-suvakta-800">
       <div className="section-container">
-        <div className="relative flex h-[clamp(4.5rem,14vw,6.25rem)] justify-center" />
+        <div className="relative flex h-[clamp(2rem,10vw,5rem)] justify-center" />
         <div
           id="about-blue-card"
-          className="relative z-[1] flex w-full flex-col items-center justify-center overflow-hidden bg-suvakta-600 py-[65vw] text-white shadow-[rgba(0,0,0,0.15)_0px_7.69231px_0px_0px] sm:py-[45vw] md:min-h-[480px] md:py-[48px] md:shadow-[rgba(0,0,0,0.15)_0px_7.11111px_0px_0px]"
+          className="relative z-[1] flex w-full flex-col items-center justify-center overflow-hidden bg-suvakta-600 py-[min(49vw,210px)] text-white shadow-[rgba(0,0,0,0.15)_0px_7.69231px_0px_0px] md:min-h-[480px] md:py-[48px] md:shadow-[rgba(0,0,0,0.15)_0px_7.11111px_0px_0px]"
         >
           <DecorativeImageBurst
             images={[
@@ -49,7 +49,7 @@ export const AboutSection = () => {
       {/* Same strip style as hero — synced in useScrollLines */}
       <div
         id="about-stripes-zone"
-        className="relative flex h-[clamp(9rem,22vw,11.25rem)] w-full justify-center overflow-hidden md:h-[180px]"
+        className="relative flex h-[clamp(5rem,22vw,9rem)] w-full justify-center overflow-hidden md:h-[180px]"
       >
         <RainbowVertical
           variant="about"

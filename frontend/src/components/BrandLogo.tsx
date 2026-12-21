@@ -12,7 +12,7 @@ export const BrandLogo = () => {
       <Link
         to="/"
         aria-label="Suvakta home"
-        className="pointer-events-auto flex w-[min(190px,42vw)] items-center justify-center md:w-[172px]"
+        className="pointer-events-auto flex min-h-11 w-[min(156px,38vw)] items-center justify-center md:w-[172px]"
       >
         <img
           src="/suvakta-wordmark.png"

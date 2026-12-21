@@ -27,10 +27,10 @@ function imageIndexFromVirtual(vc: number, vr: number): number {
 }
 
 function getResponsiveConfig(vw: number) {
-  const isMobile = vw < 768;
+  const isMobile = vw < 1024;
   
   if (isMobile) {
-    const tileW = vw * 0.44; 
+    const tileW = Math.min(vw * 0.4, 210);
     const tileH = tileW * 0.75; 
     return {
       tileW, tileH, gap: 12,
@@ -134,7 +134,7 @@ export function InfiniteGallery() {
     const config = getResponsiveConfig(vpW);
     setInstructionText(config.instructionText);
 
-    const isMobile = vpW < 768;
+    const isMobile = vpW < 1024;
     const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
     canvas.width  = Math.round(vpW * dpr);
     canvas.height = Math.round(vpH * dpr);
@@ -204,7 +204,7 @@ export function InfiniteGallery() {
     velY.current = velY.current * 0.5 + dy * 0.5;
     
     // Cap maximum velocity for touch devices to prevent wild spinning
-    const maxVel = window.innerWidth < 768 ? 40 : 80;
+    const maxVel = window.innerWidth < 1024 ? 40 : 80;
     if (Math.abs(velX.current) > maxVel) velX.current = Math.sign(velX.current) * maxVel;
     if (Math.abs(velY.current) > maxVel) velY.current = Math.sign(velY.current) * maxVel;
     
@@ -263,14 +263,6 @@ export function InfiniteGallery() {
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100dvh", background: "#090909" }}>
-      {/* Mobile Header Placeholder */}
-      <div className="md:hidden flex items-center justify-between px-4 py-3 absolute top-0 left-0 w-full z-50 pointer-events-none" style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}>
-         <div className="text-white/80 font-medium text-sm pointer-events-auto">GALLERY</div>
-         <div className="w-8 h-8 rounded-full border border-white/20 bg-white/10 backdrop-blur-md pointer-events-auto flex items-center justify-center">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><path d="M3 12h18M3 6h18M3 18h18" /></svg>
-         </div>
-      </div>
-
       <div
         ref={containerRef}
         onPointerDown={onPointerDown}
@@ -288,8 +280,8 @@ export function InfiniteGallery() {
 
       <div 
         style={{ 
-           position: "absolute", bottom: "40px", left: "50%", transform: "translateX(-50%)", zIndex: 101,
-           color: "rgba(255,255,255,0.4)", fontSize: "11px", letterSpacing: "0.15em", pointerEvents: "none",
+           position: "absolute", bottom: "max(20px, env(safe-area-inset-bottom))", whiteSpace: "nowrap", left: "50%", transform: "translateX(-50%)", zIndex: 101,
+           color: "rgba(255,255,255,0.85)", textShadow: "0 1px 4px black", fontSize: "11px", letterSpacing: "0.15em", pointerEvents: "none",
            opacity: showInstruction ? 1 : 0, transition: "opacity 0.6s ease"
         }}
       >

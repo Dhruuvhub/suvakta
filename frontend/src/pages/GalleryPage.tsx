@@ -36,31 +36,6 @@ export function GalleryPage() {
         <Navbar />
       </div>
 
-      {/* Page title */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 32,
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 300,
-          textAlign: "center",
-          pointerEvents: "none",
-        }}
-      >
-        <p
-          style={{
-            color: "rgba(255,255,255,0.35)",
-            fontSize: 12,
-            letterSpacing: "0.15em",
-            textTransform: "uppercase",
-            fontFamily: "inherit",
-          }}
-        >
-          Drag · Scroll · Click to open
-        </p>
-      </div>
-
       {/* Full-screen gallery */}
       <div style={{ flex: 1, position: "relative" }}>
         <InfiniteGallery />

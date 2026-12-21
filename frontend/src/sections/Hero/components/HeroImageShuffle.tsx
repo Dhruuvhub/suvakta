@@ -5,7 +5,7 @@ export const HeroImageShuffle = () => {
   return (
     <div
       data-intro="gallery"
-      className="relative mt-[-15.3846px] flex flex-col items-center pt-[clamp(3rem,10vw,4.5rem)] pb-[clamp(5rem,18vw,7.8rem)] will-change-transform md:mt-[-14.2222px] md:pt-[56px] md:pb-[250px]"
+      className="relative mt-[-15.3846px] flex flex-col items-center pt-[clamp(2rem,9vw,3rem)] pb-[clamp(2rem,10vw,4rem)] will-change-transform md:mt-[-14.2222px] md:pt-[56px] md:pb-[250px]"
     >
       <div
         id="hero-rainbow-wrap"

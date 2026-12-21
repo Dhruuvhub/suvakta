@@ -6,7 +6,7 @@ export const SectionIntro = () => {
           <span className="mb-2 text-[clamp(1.5rem,6vw,2.2rem)] md:mb-2 md:text-[36px] tracking-wide">
             Our Core
           </span>
-          <span className="relative z-[2] rounded-[6px] border border-suvakta-900 bg-suvakta-600 px-4 py-1.5 text-[clamp(2.5rem,8vw,3.5rem)] leading-none text-white shadow-[rgba(0,0,0,0.15)_0px_4px_0px_0px] md:rounded-[8px] md:px-6 md:py-2 md:text-[60px] md:shadow-[rgba(0,0,0,0.15)_0px_5px_0px_0px]">
+          <span className="relative z-[2] rounded-[6px] border border-suvakta-900 bg-suvakta-600 px-4 py-1.5 text-[clamp(2rem,8vw,3rem)] leading-none text-white shadow-[rgba(0,0,0,0.15)_0px_4px_0px_0px] md:rounded-[8px] md:px-6 md:py-2 md:text-[60px] md:shadow-[rgba(0,0,0,0.15)_0px_5px_0px_0px]">
             Union
           </span>
         </h2>

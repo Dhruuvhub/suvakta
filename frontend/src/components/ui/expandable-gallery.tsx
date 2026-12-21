@@ -43,7 +43,7 @@ export function ExpandableGallery() {
   return (
     <section className="relative flex w-full flex-col items-center justify-start bg-transparent px-4 md:px-8">
       {/* ── Static Hero Photo Stack ── */}
-      <div className="relative mx-auto flex h-[260px] w-full max-w-6xl items-center justify-center md:h-[310px]">
+      <div className="relative mx-auto flex h-[clamp(190px,55vw,250px)] w-full max-w-6xl items-center justify-center md:h-[310px]">
         {PHOTOS.map((photo, index) => {
           const isHovered = hoveredId === photo.id;
 
@@ -55,7 +55,7 @@ export function ExpandableGallery() {
                 opacity: 1,
                 scale: isHovered ? 1.08 : 1,
                 rotate: photo.rotation ?? 0,
-                x: photo.x ?? 0,
+                x: `clamp(${Math.min(0, photo.x)}px, ${photo.x / 5}vw, ${Math.max(0, photo.x)}px)`,
                 y: photo.y ?? 0,
                 zIndex: isHovered ? 50 : (photo.zIndex ?? index),
               }}
@@ -66,7 +66,7 @@ export function ExpandableGallery() {
               }}
               onHoverStart={() => setHoveredId(photo.id)}
               onHoverEnd={() => setHoveredId(null)}
-              className="absolute h-44 w-44 cursor-pointer overflow-hidden rounded-[2.5rem] border-[6px] border-white shadow-[0_20px_50px_rgba(0,0,0,0.18)] md:h-60 md:w-60 md:rounded-[3rem]"
+              className="absolute aspect-square w-[min(42vw,176px)] cursor-pointer overflow-hidden rounded-[20%] border-4 border-white shadow-[0_20px_50px_rgba(0,0,0,0.18)] md:w-60 md:rounded-[3rem] md:border-[6px]"
               style={{ zIndex: isHovered ? 50 : photo.zIndex ?? index }}
             >
               <img

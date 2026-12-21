@@ -230,9 +230,6 @@
 .club-member-name .club-avatar svg {
   width: 55%;
 }
-@media (max-width: 360px) {
-  .club .club-bar nav a { padding-inline: 4px; font-size: 12px; }
-}
 @media (max-width: 480px) {
   .club-standing .club-avatar {
     width: 34px;
@@ -240,10 +237,6 @@
   }
   .club-standing .club-end p {
     font-size: 12px;
-  }
-  .club nav .club-profile-link a {
-    padding: 6px;
-    gap: 4px;
   }
 }
 .club-stats {
@@ -308,6 +301,38 @@
 .club-rank {
   font-size: 22px;
   width: 54px;
+}
+.club-standing {
+  position: relative;
+}
+.podium-trigger {
+  display: flex;
+  align-items: center;
+  font-weight: 750;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.podium-trigger svg {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+/* Stretch the rank button over the row without nesting interactive elements. */
+.podium-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+.podium-trigger:hover::after {
+  background: #2260640a;
+}
+.club .podium-trigger:focus-visible {
+  outline: none;
+}
+.podium-trigger:focus-visible::after {
+  outline: 3px solid #4da3ac;
+  outline-offset: 2px;
 }
 .club-grow {
   flex: 1;
@@ -430,21 +455,149 @@
   }
   .club-bar {
     flex-wrap: wrap;
-    padding-block: 14px;
+    min-height: 56px;
+    padding-block: 6px;
+    row-gap: 2px;
+  }
+  .club-brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .club-brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .club-bar > a,
+  .club-bar > button,
+  .club nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .club nav {
     order: 3;
     width: 100%;
     justify-content: center;
     gap: 3px;
+    flex-wrap: wrap;
   }
   .club nav a {
-    font-size: 13px;
-    padding: 8px 10px;
+    font-size: clamp(12px, 3.5vw, 14px);
+    padding: 6px clamp(8px, 2.6vw, 14px);
+    justify-content: center;
+    text-align: center;
   }
   .club-avatar {
     width: 60px;
     height: 60px;
+  }
+}
+@media (max-width: 767px), (max-width: 1023px) and (max-height: 500px) {
+  .club {
+    --panel-space: clamp(13px, 4vw, 20px);
+    font-size: 14px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .club header {
+    margin-bottom: clamp(12px, 2.5svh, 22px);
+  }
+  .club h1 {
+    font-size: clamp(21px, 6vw, 26px);
+  }
+  .club h2 {
+    font-size: clamp(18px, 5vw, 21px);
+  }
+  .club h3 {
+    font-size: 15px;
+  }
+  .club-panel,
+  .club-hero,
+  .club-stats {
+    padding: var(--panel-space);
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  .club-guest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .club-login {
+    margin-top: clamp(0px, 30svh - 160px, 110px);
+    margin-bottom: 0;
+  }
+  .club-login > p:last-child,
+  .club form {
+    margin-top: 14px;
+  }
+  .club-tabs {
+    padding: 3px;
+    margin-bottom: 16px;
+  }
+  .club-tabs button {
+    font-size: 13px;
+    padding: 6px;
+    min-height: 40px;
+  }
+  .club form,
+  .club-grid,
+  .club-hero,
+  .club-actions,
+  .club-photo,
+  .club-mark,
+  .club-stats,
+  .club-hero dl {
+    gap: 12px;
+  }
+  .club-hero dl,
+  .club-row,
+  .club-person {
+    padding-top: 12px;
+  }
+  .club-row,
+  .club-person {
+    margin-top: 12px;
+  }
+  .club-photo {
+    padding-bottom: 12px;
+  }
+  .club-avatar {
+    width: 50px;
+    height: 50px;
+  }
+  .club-empty {
+    padding-block: 16px;
+  }
+  .club label:not(.club-link) {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .club input:not([type="file"], [type="checkbox"]),
+  .club select,
+  .club textarea {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  .club .club-password input[type] {
+    padding-right: 44px;
+  }
+  .club-password button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    inset: 0 0 0 auto;
+  }
+  .club-primary {
+    font-size: 14px;
+    padding: 8px 16px;
+    min-height: 44px;
+  }
+  .club-login form > .club-link {
+    justify-self: start;
+    min-height: 40px;
+    margin-block: -6px;
+  }
+  .club-login form {
+    gap: clamp(12px, 2svh, 18px);
   }
 }
 @media (max-width: 580px) {
@@ -454,31 +607,64 @@
   .club-panel > .club-row:first-child {
     flex-wrap: wrap;
   }
-  .club-hero {
-    gap: 16px;
-  }
   .club input.club-search {
     max-width: none;
   }
   .club-hero .club-actions {
     flex-wrap: nowrap;
   }
-  .club-account,
-  .club-login {
-    padding: 20px;
-  }
-  .club input:not([type="file"]),
-  .club select {
-    font-size: 16px;
-  }
   .club-rank {
-    width: 32px;
+    width: 36px;
     font-size: 18px;
+  }
+  .podium-trigger svg {
+    width: 12px;
   }
   .club-row {
     gap: 8px;
   }
-  .club-tabs button {
-    padding: 8px;
+  .club-standing .club-grow {
+    min-width: 0;
+  }
+  .club-standing .club-grow p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .club nav:has(.club-avatar) a {
+    padding-inline: 5px;
+  }
+  .club-login > p,
+  .club-login .club-link {
+    font-size: 13px;
+  }
+}
+/* In landscape, put both credentials above the actions in one row. */
+@media (min-width: 581px) and (max-width: 1023px) and (max-height: 500px) {
+  .club-bar {
+    min-height: 52px;
+    padding-block: 4px;
+  }
+  .club-login:not(.access-recovery) {
+    width: min(100%, 640px);
+    padding: 12px 16px;
+  }
+  .club-login .club-tabs {
+    margin-bottom: 8px;
+  }
+  .club-login:not(.access-recovery) form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 10px;
+    gap: 8px 14px;
+  }
+  .club-login form > [role="alert"] {
+    order: 1;
+    grid-column: 1 / -1;
+  }
+  .club-login form:not(:has(.club-link)) > .club-primary {
+    grid-column: 1 / -1;
+  }
+  .club-login > p:last-child {
+    margin-top: 10px;
   }
 }

@@ -94,14 +94,14 @@ export const DecorativeImageBurst = ({
   return (
     <div
       ref={rootRef}
-      className={`pointer-events-none absolute top-0 flex aspect-[3/2] w-full items-center overflow-hidden md:aspect-[2/3] md:h-full md:w-auto ${
+      className={`pointer-events-none absolute top-0 flex h-[min(49vw,210px)] w-full items-center overflow-hidden md:aspect-[2/3] md:h-full md:w-auto ${
         flipped
           ? "bottom-0 left-auto right-0 top-auto rotate-180 md:bottom-auto md:top-0"
           : "left-0"
       }`}
       aria-hidden="true"
     >
-      <div className="absolute right-[-12.5%] top-[-120%] flex w-[125%] items-center justify-center md:right-1/4 md:top-auto md:w-[200%]">
+      <div className="absolute right-[-12.5%] top-auto bottom-[8%] md:bottom-auto flex w-[125%] items-center justify-center md:right-1/4 md:top-auto md:w-[200%]">
         <div className="pt-[100%]" />
         <div ref={listRef} className="absolute inset-0 will-change-transform">
           {CARDS.map((card, i) => (
@@ -110,7 +110,7 @@ export const DecorativeImageBurst = ({
               className={`absolute left-0 top-0 flex h-full w-full items-center ${card.item}`}
             >
               <div
-                className={`absolute right-0 w-24 md:w-[8.5em] ${card.wrap}`}
+                className={`absolute right-0 w-[min(21vw,90px)] md:w-[8.5em] ${card.wrap}`}
               >
                 <div
                   data-orbit-frame

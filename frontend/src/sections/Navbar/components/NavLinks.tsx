@@ -15,7 +15,7 @@ export const NavLinks = () => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <ul className="hidden list-none gap-x-[23.0769px] pl-0 md:flex md:gap-x-[24.8889px]">
+    <ul className="hidden list-none gap-x-4 pl-0 lg:flex xl:gap-x-[24.8889px]">
       {NAV_LINKS.filter(({ label }) => {
         if (label === "Resources" || label === "Leaderboard") {
           return isAuthenticated;

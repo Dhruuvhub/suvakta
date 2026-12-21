@@ -4,6 +4,7 @@ import { LogOut, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { PhotoButton } from "./ProfilePhoto";
+import { RankFrame } from "./RankFrame";
 import "./portal.css";
 
 export type EventInfo = {
@@ -25,7 +26,8 @@ export type Standing = {
   name: string | null;
   rank: number | null;
   totalPoints: number;
-  totalDelegations: number;
+  munsAttended: number;
+  munsWon: number;
   department: string | null;
 };
 export function displayDate(value: string) {
@@ -36,13 +38,13 @@ export function displayDate(value: string) {
     timeZone: "UTC",
   });
 }
-export function useClubData<T>(url: string, refreshMs?: number) {
+export function useClubData<T>(url: string | null, refreshMs?: number) {
   const [data, setData] = useState<T>();
   const [error, setError] = useState("");
   const [version, reload] = useState(0);
   const refresh = useCallback(() => reload((n) => n + 1), []);
   useEffect(() => {
-    if (!refreshMs) return;
+    if (!url || !refreshMs) return;
     const check = () => {
       if (!document.hidden) refresh();
     };
@@ -52,8 +54,12 @@ export function useClubData<T>(url: string, refreshMs?: number) {
       window.removeEventListener("focus", check);
       window.clearInterval(timer);
     };
-  }, [refresh, refreshMs]);
+  }, [url, refresh, refreshMs]);
   useEffect(() => {
+    if (!url) {
+      setData(undefined);
+      return;
+    }
     let active = true;
     setError("");
     api
@@ -81,21 +87,33 @@ export function useClubData<T>(url: string, refreshMs?: number) {
   return { data, setData, refresh, status };
 }
 
-export function Avatar({ src }: { src?: string | null }) {
-  if (src) return <PhotoButton className="club-avatar" src={src} />;
+export function Avatar({ src, memberId, rank, canEnlarge = true }: {
+  src?: string | null;
+  memberId?: string;
+  rank?: number | null;
+  canEnlarge?: boolean;
+}) {
   return (
-    <span className="club-avatar">
-      <UserRound size={32} />
-    </span>
+    <RankFrame memberId={memberId} rank={rank}>
+      {src && canEnlarge ? (
+        <PhotoButton className="club-avatar" src={src} />
+      ) : (
+        <span className="club-avatar">
+          {src ? <img src={src} alt="" /> : <UserRound size={32} />}
+        </span>
+      )}
+    </RankFrame>
   );
 }
 
 export function Portal({
   children,
   guest = false,
+  rank,
 }: {
   children: ReactNode;
   guest?: boolean;
+  rank?: number | null;
 }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -121,7 +139,9 @@ export function Portal({
                 )}
                 <NavLink to="/leaderboard">Leaderboard</NavLink>
                 <span className="club-profile-link">
-                  {user?.avatarUrl && <Avatar src={user.avatarUrl} />}
+                  {user?.avatarUrl && (
+                    <Avatar src={user.avatarUrl} memberId={user.id} rank={rank} />
+                  )}
                   <NavLink to="/profile">My profile</NavLink>
                 </span>
               </nav>

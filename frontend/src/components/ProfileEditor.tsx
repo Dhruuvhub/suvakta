@@ -72,7 +72,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
         )}
         <div className="club-hero">
           <div className="club-actions">
-            <Avatar src={profile.avatarUrl} />
+            <Avatar src={profile.avatarUrl} memberId={profile.id} />
             <div>
               <small>{memberId ? "Member profile" : "My profile"}</small>
               <h1>{profile.name || "Member"}</h1>
@@ -373,8 +373,8 @@ function Editor({
       <section className="club-panel">
         <h2>MUN experience &amp; achievements</h2>
         <p>
-          Enter your career totals, including conferences listed below. These
-          numbers do not change club points.
+          Count each MUN once, including those you won. Your approved attendance
+          and win totals determine your leaderboard score.
         </p>
         <div className="club-grid">
           {(Object.keys(counts) as (keyof typeof counts)[]).map((k) => (

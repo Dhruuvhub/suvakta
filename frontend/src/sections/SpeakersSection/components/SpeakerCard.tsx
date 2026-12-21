@@ -59,7 +59,7 @@ export const SpeakerCard = (props: SpeakerCardProps) => {
 
   return (
     <div
-      className={`section-copy relative w-full min-w-0 ${props.className ?? ""}`}
+      className={`section-copy relative mx-auto w-[min(82vw,340px)] min-w-0 md:w-full ${props.className ?? ""}`}
     >
       <div className="relative flex w-full flex-col items-center">
         <div className="relative z-[2] mb-[-21.1538px] flex h-[42.3077px] items-center justify-center rounded-[7.69231px] border border-suvakta-900 bg-white px-[15.3846px] md:mb-[-19.5556px] md:h-[39.1111px] md:px-[14.2222px] md:rounded-[7.11111px]">
@@ -99,8 +99,8 @@ export const SpeakerCard = (props: SpeakerCardProps) => {
             </div>
           </div>
         </div>
-        <div className="mt-[-1.92308px] w-[calc(100%_-_46.1538px)] border border-suvakta-900 bg-white px-[15.3846px] py-[19.2308px] text-center md:mt-[-1.77778px] md:w-[calc(100%_-_42.6667px)] md:px-[14.2222px] md:py-[17.7778px]">
-          <p className="text-[clamp(0.9375rem,2.8vw,1.02rem)] leading-relaxed md:text-[15.1111px] md:leading-[19.6444px]">
+        <div className="mt-[-1.92308px] w-[calc(100%_-_24px)] border border-suvakta-900 bg-white px-[15.3846px] py-3 text-center md:mt-[-1.77778px] md:w-[calc(100%_-_42.6667px)] md:px-[14.2222px] md:py-[17.7778px]">
+          <p className="text-sm leading-5 md:text-[15.1111px] md:leading-[19.6444px]">
             {props.description}
           </p>
         </div>
