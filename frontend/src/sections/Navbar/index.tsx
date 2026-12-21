@@ -21,7 +21,7 @@ export const Navbar = () => {
           </div>
         </div>
 
-        <div className="absolute right-3 top-1/2 z-10 -translate-y-1/2 md:right-6 lg:right-16">
+        <div className="absolute right-3 top-1/2 z-10 -translate-y-1/2 max-lg:flex md:right-6 lg:right-16">
           <LoginButton />
         </div>
       </div>

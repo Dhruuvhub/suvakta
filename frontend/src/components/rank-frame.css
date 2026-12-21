@@ -70,6 +70,24 @@
   height: 36px;
 }
 
+@media (max-width: 1023px) {
+  /* Keep the full tap area around the smaller header portrait. */
+  .rank-frame .portrait-home {
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+  .portrait-home img {
+    border-radius: 50%;
+    outline: 1px solid #173d41;
+    outline-offset: -1px;
+  }
+  .rank-frame:has(.portrait-home) .rank-art {
+    inset: 3px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
 .rank-spark {
   transform-origin: center;
   transform-box: fill-box;

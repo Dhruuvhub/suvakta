@@ -79,6 +79,7 @@ export const LoginButton = () => {
         }}
       />
       <LiquidMetalButton
+        label="Members only"
         viewMode="icon"
         icon={<User size={16} style={iconStyle} />}
         className="inline-block lg:hidden"
