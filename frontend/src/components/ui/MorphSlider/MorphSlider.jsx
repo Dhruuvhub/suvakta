@@ -490,6 +490,7 @@ export default function MorphSlider({
   showCaptions = true,
   showControls = true,
   showIndicators = true,
+  globalKeyboard = false,
   className = '',
   ...props
 }) {
@@ -579,6 +580,8 @@ export default function MorphSlider({
 
   const onKeyDown = useCallback(
     e => {
+      if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input, textarea, select'))) return;
       if (e.key === 'ArrowRight') {
         e.preventDefault();
         handleNext();
@@ -589,6 +592,12 @@ export default function MorphSlider({
     },
     [handleNext, handlePrev]
   );
+
+  useEffect(() => {
+    if (!globalKeyboard) return;
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [globalKeyboard, onKeyDown]);
 
   const hasCaptions = items.some(item => item.caption);
 
@@ -611,7 +620,7 @@ export default function MorphSlider({
         aria-roledescription="carousel"
         aria-label="Image morph slider"
         tabIndex={0}
-        onKeyDown={onKeyDown}
+        onKeyDown={globalKeyboard ? undefined : onKeyDown}
       />
 
       {showCaptions && hasCaptions && (

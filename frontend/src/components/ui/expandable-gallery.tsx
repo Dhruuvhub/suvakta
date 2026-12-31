@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { useAppNavigate } from "@/hooks/useAppNavigate";
 
 const PHOTOS = [
   {
@@ -38,6 +39,7 @@ const transition = {
 } as const;
 
 export function ExpandableGallery() {
+  const appNavigate = useAppNavigate();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
@@ -86,6 +88,11 @@ export function ExpandableGallery() {
       <div className="relative z-10 mt-6 flex justify-center max-md:[&>a]:min-h-11 md:mt-8">
         <a
           href="/gallery"
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            appNavigate(event.currentTarget.pathname);
+          }}
           className="relative flex h-[42.3077px] max-w-full items-center justify-center rounded-[153.846px] border-2 border-suvakta-900 bg-suvakta-accent px-[19.2308px] pb-[1.53846px] text-[15.3846px] font-normal leading-[15.3846px] text-suvakta-900 shadow-[rgba(0,0,0,0.32)_0px_3.84615px_0px_0px] transition-all hover:shadow-[rgba(0,0,0,0.55)_0px_0px_0px_0px] md:h-[39.1111px] md:rounded-[142.222px] md:px-[17.7778px] md:pb-[1.42222px] md:text-[14.2222px] md:leading-[14.2222px] md:shadow-[rgba(0,0,0,0.32)_0px_3.55556px_0px_0px]"
         >
           <span className="mt-[0.961538px] block text-nowrap text-[15.3846px] font-bold leading-[15.3846px] tracking-[-0.153846px] md:mt-[0.888889px] md:text-[14.2222px] md:leading-[14.2222px] md:tracking-[-0.142222px]">

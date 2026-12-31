@@ -299,7 +299,8 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
                             action();
                             return;
                           }
-                          if (isHashOnlyHomeLink(to)) return;
+                          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                          if (isHashOnlyHomeLink(to) && to !== "/#samanjasya") return;
                           if (!to.startsWith("/")) return;
 
                           event.preventDefault();

@@ -5,6 +5,8 @@ import { GALLERY_IMAGES } from "./galleryData";
 // @ts-ignore
 import MorphSlider from "../MorphSlider/MorphSlider";
 
+const slides = GALLERY_IMAGES.map(img => ({ image: img.src, caption: img.alt }));
+
 interface GalleryLightboxProps {
   isOpen: boolean;
   startIndex: number;
@@ -132,7 +134,8 @@ export function GalleryLightbox({
         }}
       >
         <MorphSlider
-          items={GALLERY_IMAGES.map(img => ({ image: img.src, caption: img.alt }))}
+          items={slides}
+          globalKeyboard
           startIndex={startIndex}
           transition="melt"
           intensity={0.55}

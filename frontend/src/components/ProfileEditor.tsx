@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useHomepageMessage } from "@/hooks/useHomepageMessage";
 import { api } from "@/lib/api";
 import { Avatar, Portal, displayDate } from "./Portal";
 import { PhotoPicker } from "./MemberForm";
@@ -119,6 +120,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
           />
         ) : (
           <>
+            {direct && !memberId && <HomepageMessageEditor />}
             {pending.length > 0 ? (
               pending.map((request) => (
                 <Review
@@ -160,6 +162,66 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
         )}
       </div>
     </Portal>
+  );
+}
+
+function HomepageMessageEditor() {
+  const { message, ready, setData, status } = useHomepageMessage();
+  const [draft, setDraft] = useState<string>();
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const value = draft ?? message;
+  const changed = !!value.trim() && value.trim() !== message;
+
+  async function publish(event: FormEvent) {
+    event.preventDefault();
+    if (!changed || saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const result = await api.put<{ message: string }>(
+        "/api/club/admin/homepage-message", { message: value.trim() },
+      );
+      setData(result);
+      setDraft(undefined);
+      setSaved(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="club-panel">
+      <h2>Homepage message</h2>
+      {status}
+      {ready && (
+        <form className="homepage-message" onSubmit={publish}>
+          <label>
+            <span>Text beside the sun <span>{value.length}/60</span></span>
+            <textarea
+              rows={2}
+              required
+              maxLength={60}
+              value={value}
+              disabled={saving}
+              onChange={(event) => {
+                setDraft(event.target.value.replace(/[\r\n\t\u2028\u2029]+/g, " "));
+                setSaved(false);
+                setError("");
+              }}
+            />
+          </label>
+          <button className="club-primary" disabled={!changed || saving}>
+            {saving ? "Publishing…" : "Publish message"}
+          </button>
+        </form>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {saved && <p role="status">Message published. <Link className="club-link" to="/">View homepage →</Link></p>}
+    </section>
   );
 }
 

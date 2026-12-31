@@ -67,6 +67,10 @@ the Supabase SQL editor before deploying the portal.
    review decisions for the signed-in library at `/resources`. Apply it once.
 5. [`allow-multiple-profile-requests.sql`](backend/prisma/allow-multiple-profile-requests.sql)
    lets a member submit more than one profile change for review.
+6. [`homepage-message.sql`](backend/prisma/homepage-message.sql) stores the shared homepage message.
+
+Admins can change the text beside the sun under **My profile → Homepage message**.
+The next homepage visit uses the saved text in both the intro and the badge.
 
 Both members and admins can submit PDFs up to 4 MB. All submissions start
 pending. Admins can read and review them in **Resources → Review queue**.

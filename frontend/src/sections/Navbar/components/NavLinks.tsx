@@ -31,7 +31,8 @@ export const NavLinks = () => {
               to={href}
               className={`${linkClass} text-[15.3846px] md:text-[14.2222px]`}
               onClick={(event) => {
-                if (isHashOnlyHomeLink(to)) return;
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (isHashOnlyHomeLink(to) && to !== "/#samanjasya") return;
                 if (!to.startsWith("/")) return;
 
                 event.preventDefault();

@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useLenis } from "lenis/react";
+import { scrollToSection } from "@/lib/scrollToSection";
 import {
   LEADERBOARD_PATH,
   LOGIN_PATH,
@@ -18,6 +19,11 @@ export function useAppNavigate() {
   const { startTransition } = usePageTransition();
 
   return (to: string, from?: string) => {
+    if (to === "/#samanjasya" && window.location.pathname === "/") {
+      // Let the mobile menu release its scroll lock before moving the page.
+      requestAnimationFrame(() => scrollToSection("samanjasya", lenis));
+      return;
+    }
     if (isHashOnlyHomeLink(to) || !to.startsWith("/")) return;
 
     startTransition(() => {

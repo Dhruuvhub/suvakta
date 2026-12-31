@@ -12,6 +12,7 @@ const FRICTION        = 0.96;
 const WHEEL_FACTOR    = 0.6;
 const MAX_WHEEL_DELTA = 120;
 const MIN_VEL         = 0.01;
+const DESKTOP_HINT = "DRAG · SCROLL · ARROW KEYS · CLICK TO OPEN";
 
 interface TileData {
   col: number; row: number;
@@ -47,7 +48,7 @@ function getResponsiveConfig(vw: number) {
     tileW: 220, tileH: 165, gap: 10,
     domeR: 900, persp: 1800, maxDist: 1000,
     blurMax: 0.015, caMax: 0.006,
-    instructionText: "DRAG · SCROLL · CLICK TO OPEN"
+    instructionText: DESKTOP_HINT
   };
 }
 
@@ -58,12 +59,13 @@ export function InfiniteGallery() {
 
   const panX = useRef(0); const panY = useRef(0);
   const velX = useRef(0); const velY = useRef(0);
+  const keyPan = useRef({ x: 0, y: 0 });
   const isDragging   = useRef(false);
   const hasDragged   = useRef(false);
   const lastPointerX = useRef(0);
   const lastPointerY = useRef(0);
 
-  const [instructionText, setInstructionText] = useState("DRAG · SCROLL · CLICK TO OPEN");
+  const [instructionText, setInstructionText] = useState(DESKTOP_HINT);
   const [showInstruction, setShowInstruction] = useState(true);
 
   const tiles     = useRef<TileData[]>([]);
@@ -76,12 +78,13 @@ export function InfiniteGallery() {
 
   const imageSrcs = GALLERY_IMAGES.map(img => img.src);
 
-  const tick = useCallback(() => {
+  const tick = useCallback((_time: number, deltaMs: number) => {
     const container = containerRef.current;
     const renderer  = rendererRef.current;
     if (!container || !renderer) return;
     // Leave the last frame on screen while the gallery is idle.
-    if (!needsDraw.current && !velX.current && !velY.current) return;
+    const remaining = keyPan.current;
+    if (!needsDraw.current && !velX.current && !velY.current && !remaining.x && !remaining.y) return;
     needsDraw.current = false;
 
     const vpW = container.clientWidth;
@@ -103,6 +106,17 @@ export function InfiniteGallery() {
     }
     panX.current += velX.current;
     panY.current += velY.current;
+
+    // Ease each keyboard step to an exact stop, independent of display refresh rate.
+    if (remaining.x || remaining.y) {
+      const fraction = 1 - Math.exp(-deltaMs / 75);
+      const dx = Math.abs(remaining.x) < 0.5 ? remaining.x : remaining.x * fraction;
+      const dy = Math.abs(remaining.y) < 0.5 ? remaining.y : remaining.y * fraction;
+      panX.current += dx;
+      panY.current += dy;
+      remaining.x -= dx;
+      remaining.y -= dy;
+    }
 
     const rightBound  = vpW + PAD_X;
     const bottomBound = vpH + PAD_Y;
@@ -190,11 +204,35 @@ export function InfiniteGallery() {
     };
   }, [tick]);
 
+  useEffect(() => {
+    if (lightboxImage) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey ||
+          event.metaKey || event.shiftKey || isDragging.current) return;
+      const target = event.target;
+      if (target instanceof HTMLElement &&
+          (target.isContentEditable || target.matches("input, textarea, select"))) return;
+      const x = event.key === "ArrowRight" ? -1 : event.key === "ArrowLeft" ? 1 : 0;
+      const y = event.key === "ArrowDown" ? -1 : event.key === "ArrowUp" ? 1 : 0;
+      if ((!x && !y) || document.querySelector('.sg-nav[data-nav="open"]')) return;
+      event.preventDefault();
+      setShowInstruction(false);
+      velX.current = velY.current = 0;
+      const { tileW, tileH, gap } = getResponsiveConfig(containerRef.current!.clientWidth);
+      const step = event.repeat ? 0.15 : 1;
+      keyPan.current.x += x * (tileW + gap) * step;
+      keyPan.current.y += y * (tileH + gap) * step;
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxImage]);
+
   const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     isDragging.current = true; hasDragged.current = false;
     lastPointerX.current = e.clientX; lastPointerY.current = e.clientY;
     velX.current = 0; velY.current = 0;
+    keyPan.current.x = keyPan.current.y = 0;
     (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
     e.currentTarget.style.cursor = "grabbing";
   }, []);
@@ -251,6 +289,7 @@ export function InfiniteGallery() {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      keyPan.current.x = keyPan.current.y = 0;
       velX.current -= Math.sign(e.deltaX) * Math.min(Math.abs(e.deltaX), MAX_WHEEL_DELTA) * WHEEL_FACTOR;
       velY.current -= Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), MAX_WHEEL_DELTA) * WHEEL_FACTOR;
       if (showInstruction) setShowInstruction(false);

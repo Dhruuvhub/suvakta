@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { useLenis } from "lenis/react";
+import { scrollToSection } from "@/lib/scrollToSection";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 
@@ -13,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
  * Never touch the sun/veil on a fresh home load — PageIntro owns those.
  */
 export function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const lenis = useLenis();
   const prevPathRef = useRef(pathname);
 
@@ -50,22 +51,19 @@ export function ScrollManager() {
     };
 
     if (id && pathname === "/") {
-      goTop();
-      const frame = requestAnimationFrame(() => {
-        const el = document.getElementById(id);
-        if (el) {
-          if (lenis) {
-            lenis.scrollTo(el, { immediate: false, offset: -80 });
-          } else {
-            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            window.scrollTo({
-              top: el.getBoundingClientRect().top + window.scrollY - 80,
-              behavior: reduced ? "auto" : "smooth",
-            });
-          }
-        }
-      });
-      return () => cancelAnimationFrame(frame);
+      let frame: number;
+      const schedule = () => {
+        frame = requestAnimationFrame(() => scrollToSection(id, lenis));
+      };
+      if (document.getElementById("page-intro-veil")) {
+        window.addEventListener("page-intro-complete", schedule, { once: true });
+      } else {
+        schedule();
+      }
+      return () => {
+        window.removeEventListener("page-intro-complete", schedule);
+        cancelAnimationFrame(frame);
+      };
     }
 
     // Don't yank scroll on first home paint — intro handles that
@@ -80,7 +78,7 @@ export function ScrollManager() {
       ScrollTrigger.refresh();
     });
     return () => cancelAnimationFrame(frame);
-  }, [pathname, hash, lenis]);
+  }, [pathname, hash, key, lenis]);
 
   return null;
 }

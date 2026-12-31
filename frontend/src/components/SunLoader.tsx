@@ -29,7 +29,7 @@ export const SunLoader = forwardRef<HTMLDivElement, SunLoaderProps>(
             data-sun-bubble=""
             className="overflow-hidden will-change-[width]"
           >
-            <p className="relative m-0 whitespace-nowrap font-quicksand text-[13px] font-bold leading-none tracking-tight text-white md:text-[14px]">
+            <p className="relative m-0 max-w-[min(16rem,72vw)] font-quicksand text-[13px] font-bold leading-tight tracking-tight text-white [overflow-wrap:anywhere] md:max-w-[min(32rem,65vw)] md:text-[14px]">
               <span data-sun-text="" />
               <span
                 data-sun-caret=""

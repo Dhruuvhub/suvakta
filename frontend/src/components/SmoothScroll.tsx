@@ -25,7 +25,8 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
     }
-    window.scrollTo(0, 0);
+    // ScrollManager owns section links, including direct visits on phones.
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
@@ -66,8 +67,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       if ("scrollRestoration" in history) {
         history.scrollRestoration = "manual";
       }
-      window.scrollTo(0, 0);
-      lenis.scrollTo(0, { immediate: true });
+      if (!window.location.hash) {
+        window.scrollTo(0, 0);
+        lenis.scrollTo(0, { immediate: true });
+      }
 
       const onScroll = () => ScrollTrigger.update();
       lenis.on("scroll", onScroll);

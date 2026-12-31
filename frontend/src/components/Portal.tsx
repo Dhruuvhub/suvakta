@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { BookOpen, LayoutDashboard, LogOut, Settings, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useAppNavigate } from "@/hooks/useAppNavigate";
 import { api } from "@/lib/api";
 import { PhotoButton } from "./ProfilePhoto";
 import { RankFrame } from "./RankFrame";
@@ -84,7 +85,7 @@ export function useClubData<T>(url: string | null, refreshMs?: number) {
   ) : !data ? (
     <p role="status">Loading…</p>
   ) : null;
-  return { data, setData, refresh, status };
+  return { data, setData, refresh, status, loading: !data && !error };
 }
 
 export function Avatar({ src, memberId, rank, canEnlarge = true }: {
@@ -117,11 +118,20 @@ export function Portal({
 }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const appNavigate = useAppNavigate();
   return (
     <div className={guest ? "club" : "club club-signed-in"}>
       <header>
         <div className="club-wrap club-bar">
-          <Link to="/" className="club-brand">
+          <Link
+            to="/"
+            className="club-brand"
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              appNavigate("/");
+            }}
+          >
             <img alt="" src="/assets/mobile/logo.webp" />
             Suvakta
           </Link>

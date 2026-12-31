@@ -5,6 +5,36 @@
 .review-wrap > .club-link {
   margin-bottom: 16px;
 }
+.review-wrap form.homepage-message {
+  margin-top: 12px;
+  gap: 12px;
+  align-items: end;
+}
+.homepage-message label > span {
+  display: flex;
+  justify-content: space-between;
+  color: var(--teal);
+}
+.homepage-message textarea {
+  width: 100%;
+  field-sizing: content;
+  min-height: 46px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid #bed2d0;
+  background: #f8fbfb;
+  font-size: 15px;
+  font-weight: 550;
+  resize: vertical;
+}
+.homepage-message + p {
+  margin-top: 12px;
+}
+@media (min-width: 640px) {
+  .review-wrap form.homepage-message {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
 .review-wrap summary {
   cursor: pointer;
   font-weight: 700;

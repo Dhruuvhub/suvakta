@@ -18,7 +18,6 @@ const EASE_POP = "back.out(1.35)";
 
 const MSG_A = "hello guys";
 const MSG_B = "welcome back";
-const DATE_MSG = "9&10 October 2026 , Miranda House";
 
 let introHasPlayed = false;
 
@@ -59,14 +58,14 @@ function measurePrefixWidths(
 function typeTo(
   tl: gsap.core.Timeline,
   el: HTMLElement,
-  text: string,
+  source: string | (() => string),
   position: gsap.Position,
   bubble: HTMLElement | null,
   widths: number[] | null,
-  charDuration = 0.06,
+  duration = typeof source === "string" ? Math.max(0.35, source.length * 0.06) : 1.55,
 ) {
-  const duration = Math.max(0.35, text.length * charDuration);
-  const state = { i: 0 };
+  let text = typeof source === "string" ? source : "";
+  const state = { progress: 0 };
   let last = -1;
 
   if (bubble && widths) {
@@ -76,11 +75,14 @@ function typeTo(
   tl.to(
     state,
     {
-      i: text.length,
+      progress: 1,
       duration,
       ease: "none",
+      onStart: () => {
+        if (typeof source === "function") text = source();
+      },
       onUpdate: () => {
-        const n = Math.round(state.i);
+        const n = Math.round(state.progress * text.length);
         if (n === last) return;
         last = n;
         el.textContent = text.slice(0, n);
@@ -341,8 +343,6 @@ export function usePageIntro(lenis?: Lenis | null) {
         bubble && textEl ? measurePrefixWidths(bubble, textEl, MSG_A) : null;
       const widthsB =
         bubble && textEl ? measurePrefixWidths(bubble, textEl, MSG_B) : null;
-      const widthsDate =
-        bubble && textEl ? measurePrefixWidths(bubble, textEl, DATE_MSG) : null;
 
       if (bubble && widthsA) gsap.set(bubble, { width: widthsA[0] });
 
@@ -378,11 +378,11 @@ export function usePageIntro(lenis?: Lenis | null) {
         });
       });
 
-      // ——— Phase 3: slide up while typing the final date ———
+      // ——— Phase 3: slide up while typing the homepage message ———
       tl.addLabel("fly");
 
-      const dateTypeDuration = Math.max(0.45, DATE_MSG.length * 0.048);
-      const flyDuration = Math.max(1.75, dateTypeDuration + 0.2);
+      const messageDuration = 1.55;
+      const flyDuration = messageDuration + 0.2;
 
       tl.add(() => {
         if (!loader || !badge) return;
@@ -422,14 +422,18 @@ export function usePageIntro(lenis?: Lenis | null) {
       }
 
       if (textEl) {
-        typeTo(tl, textEl, DATE_MSG, "fly", bubble, widthsDate, 0.048);
+        // Read the badge when the flight begins, after the greetings and asset load.
+        // Natural width lets the bubble wrap longer messages without delaying the intro.
+        if (bubble) tl.set(bubble, { width: "auto" }, "fly");
+        const message = () => badge?.querySelector("[data-event-message]")?.textContent ?? "";
+        typeTo(tl, textEl, message, "fly", bubble, null, messageDuration);
       }
 
       if (caret) {
         tl.to(
           caret,
           { autoAlpha: 0, duration: 0.18 },
-          `fly+=${dateTypeDuration + 0.05}`,
+          `fly+=${messageDuration + 0.05}`,
         );
       }
 

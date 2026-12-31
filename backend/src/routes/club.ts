@@ -60,6 +60,22 @@ router.get("/dashboard", async (req, res) => {
 });
 
 router.use("/admin", requireAdmin);
+router.put("/admin/homepage-message", async (req, res) => {
+  const value = req.body?.message;
+  if (!text(value, 60) || /[\x00-\x1f\x7f\u2028\u2029]/.test(value)) {
+    res.status(400).json({ error: "Enter a single line of up to 60 characters." });
+    return;
+  }
+  const message = value.trim();
+  const saved = await prisma.homepageMessage.upsert({
+    where: { id: 1 },
+    create: { id: 1, message },
+    update: { message },
+    select: { message: true },
+  });
+  res.json(saved);
+});
+
 router.get("/admin", async (_req, res) => {
   const [members, events, applicants] = await Promise.all([
     prisma.user.findMany({

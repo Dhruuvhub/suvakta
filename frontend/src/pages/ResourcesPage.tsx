@@ -11,7 +11,8 @@ import {
   X,
 } from "lucide-react";
 import { Portal, displayDate, useClubData } from "@/components/Portal";
-import { ReadPdf } from "@/components/ResourceReader";
+import { ReadPdf, ResourceReader } from "@/components/ResourceReader";
+import GlassFolder from "@/components/ui/glass-folder-cards";
 import { useAuth } from "@/context/AuthContext";
 import { api, ApiError } from "@/lib/api";
 import "./resources.css";
@@ -102,7 +103,12 @@ function Dialog({
 
 type ModalProps = { close: () => void; done: (message: string) => void };
 
-function UploadDialog({ data, close, done }: ModalProps & { data: Library }) {
+function UploadDialog({
+  data,
+  initialCategory,
+  close,
+  done,
+}: ModalProps & { data: Library; initialCategory: string }) {
   const [file, setFile] = useState<File>();
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
@@ -190,7 +196,7 @@ function UploadDialog({ data, close, done }: ModalProps & { data: Library }) {
         </label>
         <label>
           Category
-          <select name="category" defaultValue="" required disabled={busy}>
+          <select name="category" defaultValue={initialCategory} required disabled={busy}>
             <option value="" disabled>
               Select category
             </option>
@@ -295,6 +301,60 @@ function ReviewDialog({ item, close, done }: ModalProps & { item: Resource }) {
   );
 }
 
+const folderArt = ["aurora", "verdant", "glacier", "ember", "dusk", "none"] as const;
+
+function CategoryFolder({
+  name,
+  files,
+  index,
+  onOpen,
+  onAdd,
+}: {
+  name: string;
+  files: Resource[];
+  index: number;
+  onOpen: () => void;
+  onAdd: () => void;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [reading, setReading] = useState<Resource>();
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
+    observer.observe(container.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  // The folder fans the last four files. The API returns newest first.
+  const recent = files.slice(0, 4).reverse();
+  const count = files.length + (files.length === 1 ? " PDF" : " PDFs");
+  return (
+    <div className="category-folder" ref={container}>
+      {width > 0 && (
+        <GlassFolder
+          key={recent.map((file) => file.id).join("-")}
+          label={name}
+          meta={count}
+          width={width}
+          art={folderArt[index % folderArt.length]}
+          tone={index === 1 || index === 3 ? "dark" : "light"}
+          appearDelay={index * 60}
+          files={recent.map((file) => ({ name: file.title, meta: fileSize(file.size) }))}
+          onFileSelect={(_, i) => setReading(recent[i])}
+          onAdd={() => {
+            onAdd();
+            return null;
+          }}
+        />
+      )}
+      <button className="club-link" onClick={onOpen} aria-label={"View all PDFs in " + name}>
+        View all PDFs →
+      </button>
+      {reading && <ResourceReader item={reading} close={() => setReading(undefined)} />}
+    </div>
+  );
+}
+
 export function ResourcesPage() {
   const { user } = useAuth();
   const { data, status, refresh } = useClubData<Library>(endpoint, 20_000);
@@ -302,9 +362,16 @@ export function ResourcesPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [notice, setNotice] = useState("");
-  const [uploading, setUploading] = useState(false);
+  const [uploadCategory, setUploadCategory] = useState<string | null>(null);
   const [review, setReview] = useState<Resource>();
   const search = query.trim().toLowerCase();
+  const showFolders = view === "library" && !category && !search;
+  const folders = new Map<string, Resource[]>();
+  for (const item of data?.library ?? []) {
+    const files = folders.get(item.category);
+    if (files) files.push(item);
+    else folders.set(item.category, [item]);
+  }
   const items = data?.[view].filter(
     (item) =>
       (!category || item.category === category) &&
@@ -317,9 +384,9 @@ export function ResourcesPage() {
     setNotice("");
   }
   function done(message: string) {
-    setUploading(false);
+    setUploadCategory(null);
     setReview(undefined);
-    changeView(uploading ? "mine" : view);
+    changeView(uploadCategory !== null ? "mine" : view);
     setNotice(message);
     refresh();
   }
@@ -331,7 +398,11 @@ export function ResourcesPage() {
           <div>
             <h1>Resource library</h1>
             <p>Explore MUN guides, research and position papers shared by Suvakta members.</p>
-            <button className="club-primary" disabled={!data} onClick={() => setUploading(true)}>
+            <button
+              className="club-primary"
+              disabled={!data}
+              onClick={() => setUploadCategory(category)}
+            >
               <Upload size={17} /> Upload PDF
             </button>
           </div>
@@ -375,11 +446,18 @@ export function ResourcesPage() {
                 onChange={(e) => setCategory(e.target.value)}
               >
                 <option value="">All categories</option>
-                {data.categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
+                {data.categories
+                  .filter((c) => view !== "library" || folders.has(c) || category === c)
+                  .map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
               </select>
             </div>
+            {view === "library" && !showFolders && (
+              <button className="club-link folder-back" onClick={() => changeView("library")}>
+                ← All folders
+              </button>
+            )}
             {!items.length ? (
               <section className="resource-empty">
                 <span>
@@ -393,6 +471,24 @@ export function ResourcesPage() {
                 ) : (
                   <p>{views[view].help}</p>
                 )}
+              </section>
+            ) : showFolders ? (
+              <section className="folder-grid" aria-label="Resource folders">
+                {data.categories.map((name, index) => {
+                  const files = folders.get(name);
+                  return (
+                    files && (
+                      <CategoryFolder
+                        key={name}
+                        name={name}
+                        index={index}
+                        files={files}
+                        onOpen={() => setCategory(name)}
+                        onAdd={() => setUploadCategory(name)}
+                      />
+                    )
+                  );
+                })}
               </section>
             ) : (
               <div className="resource-grid">
@@ -431,8 +527,13 @@ export function ResourcesPage() {
             )}
           </>
         )}
-        {uploading && data && (
-          <UploadDialog data={data} close={() => setUploading(false)} done={done} />
+        {uploadCategory !== null && data && (
+          <UploadDialog
+            data={data}
+            initialCategory={uploadCategory}
+            close={() => setUploadCategory(null)}
+            done={done}
+          />
         )}
         {review && <ReviewDialog item={review} close={() => setReview(undefined)} done={done} />}
       </div>

@@ -11,6 +11,12 @@ datasource db {
   provider = "postgresql"
 }
 
+/// One shared message beside the sun on the homepage.
+model HomepageMessage {
+  id      Int    @id @default(1)
+  message String @db.VarChar(60)
+}
+
 /// Registered account used for login / leaderboard access
 model User {
   id                 String    @id @default(cuid())
