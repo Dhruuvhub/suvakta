@@ -49,7 +49,7 @@ function AppRoutes() {
     <div className="min-h-full w-full">
       <Routes>
         <Route path="/about" element={
-          <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center bg-[#dfdfdd]">Loading About…</div>}>
+          <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center bg-suvakta-50 text-suvakta-800">Loading About…</div>}>
             <AboutPage />
           </Suspense>
         } />

@@ -167,7 +167,7 @@ function Identity() {
             </span>
           </span>
           <span data-reveal="">
-            We see <Eye view="detail" /> every
+            We see <span className="sa-eye-inset"><Eye view="detail" /></span> every
           </span>
           <span data-reveal="">side.</span>
         </h2>

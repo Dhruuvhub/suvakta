@@ -81,10 +81,25 @@ export function Hero() {
         <Link to="/">Home ↱</Link>
         <span aria-current="page">About us ↱</span>
       </nav>
-      <div className="sa-band">
-        <Eye view="band" />
-      </div>
       <Title />
+      <div className="sa-band" aria-hidden="true">
+        <Eye view="band" />
+        {/* Reuse the title outlines inside the moving aperture to keep the overlap legible. */}
+        <div className="sa-title">
+          {["sa-b", "sa-us"].map((id, i) => (
+            <svg
+              key={id}
+              className={i === 0 ? "sa-top" : "sa-bottom"}
+              viewBox="0 0 944 136"
+              fill="currentColor"
+              fillRule="evenodd"
+              preserveAspectRatio="none"
+            >
+              <use href={"#" + id} className="sa-extension" />
+            </svg>
+          ))}
+        </div>
+      </div>
       <div className="sa-hairline" />
       <Mark />
       <img
