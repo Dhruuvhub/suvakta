@@ -1,10 +1,39 @@
 import { useEffect, useRef, useState } from "react";
-import { easeInOut, motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+import {
+  easeInOut,
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-function pose(x: number, y: number, angle: number, scale: number) {
-  return `translate3d(${x}px, ${y}px, 0px) rotate(${angle}deg) scale(${scale})`;
-}
+// Projected x/y from the centre and width at the near camera position.
+// Fixed, irregular positions let the same photos retrace their paths on reverse scroll.
+const field = [
+  [0.06, 0.48, 0.31],
+  [-0.08, 0.24, 0.11],
+  [-0.23, 0.38, 0.19],
+  [-0.42, 0.32, 0.35],
+  [-0.17, 0.09, 0.09],
+  [-0.32, 0.02, 0.16],
+  [-0.48, -0.13, 0.34],
+  [-0.14, -0.09, 0.13],
+  [-0.27, -0.35, 0.23],
+  [-0.07, -0.28, 0.1],
+  [0.02, -0.46, 0.29],
+  [0.03, -0.12, 0.17],
+  [0.18, -0.32, 0.12],
+  [0.36, -0.31, 0.32],
+  [0.19, -0.06, 0.09],
+  [0.47, 0.08, 0.37],
+  [0.29, 0.14, 0.14],
+  [0.08, 0.1, 0.11],
+  [0.18, 0.27, 0.13],
+  [0.38, 0.43, 0.27],
+  [-0.02, 0.02, 0.065],
+] as const;
 function FlipCard({
   src,
   index,
@@ -14,6 +43,8 @@ function FlipCard({
   viewHeight,
   progress,
   canFlip,
+  pointerX,
+  pointerY,
 }: {
   src: string;
   index: number;
@@ -23,6 +54,8 @@ function FlipCard({
   viewHeight: number;
   progress: MotionValue<number>;
   canFlip: boolean;
+  pointerX: MotionValue<number>;
+  pointerY: MotionValue<number>;
 }) {
   const slot = index - (total - 1) / 2;
   const angle = (slot * 360) / total;
@@ -32,58 +65,42 @@ function FlipCard({
   const y = -Math.cos(rad) * radius;
   const ringWidth = (radius * 4.7) / total;
 
-  // Fold the strip into staggered rows so each photo stays legible on narrow screens.
-  const rows = viewWidth > viewHeight * 1.45 ? 2 : viewWidth > viewHeight ? 3 : 5;
-  const columns = Math.ceil(total / rows);
-  const row = index % rows;
-  const count = Math.ceil((total - row) / rows);
-  const pitch = Math.min((viewWidth * 0.94) / columns, (viewHeight * 0.9) / (rows * 1.41));
-  const startX = (Math.floor(index / rows) - (count - 1) / 2) * pitch;
-  const startY = (row - (rows - 1) / 2) * pitch * 1.41;
-  const tilt = Math.sin(index * 2.4);
-  // Lay out the image at its largest size so the animation only scales it down.
-  const stackWidth = size * 0.27;
-  const width = Math.max(stackWidth, pitch * 0.86 * 1.3);
-  const startScale = (pitch * 0.86) / width;
-  const strip = pose(startX, startY, tilt * 4, startScale);
-  const circle = pose(x, y, angle, ringWidth / width);
-  // Keep both ends of the arch inside the viewport, including on narrow phones.
-  const arcAngle = (slot * 140) / Math.max(1, total - 1);
-  const arcRad = (arcAngle * Math.PI) / 180;
-  const arcRadius = Math.min(viewWidth * 0.45, size * 0.86);
-  const arc = pose(
-    Math.sin(arcRad) * arcRadius,
-    (0.68 - Math.cos(arcRad)) * arcRadius,
-    arcAngle,
-    (arcRadius * 2.04) / (total * width),
+  const portrait = viewHeight > viewWidth;
+  const shot = (i: number) => {
+    const [u, v, w] = field[i % field.length]!;
+    // Rotate the arrangement on portrait screens to use the taller axis.
+    const depth = ringWidth / (size * w);
+    return {
+      x: (portrait ? -v : u) * viewWidth * depth,
+      y: (portrait ? u : v) * viewHeight * depth,
+      depth,
+    };
+  };
+  const opening = shot(index);
+  const closing = shot(index + 2);
+  const width = size * Math.max(0.18, ringWidth / (size * Math.min(opening.depth, closing.depth)));
+  const transform = useTransform(() => {
+    const p = progress.get();
+    const entering = p < 0.55;
+    const photo = entering ? opening : closing;
+    const blend = entering
+      ? easeInOut(Math.min(1, Math.max(0, (p - 0.24) / 0.19)))
+      : 1 - easeInOut(Math.min(1, Math.max(0, (p - 0.67) / 0.16)));
+    const loose = 1 - blend;
+    // A common camera displacement changes the apparent size of near cards fastest.
+    const travel = entering ? (p - 0.2) * 0.66 : (0.87 - p) * 1.4;
+    const depth = Math.max(0.07, blend + loose * (photo.depth + travel));
+    const offsetX = photo.x - pointerX.get() * size * 0.009;
+    const offsetY = photo.y - pointerY.get() * size * 0.009;
+    const px = (x * blend + offsetX * loose) / depth;
+    const py = (y * blend + offsetY * loose) / depth;
+    const tilt = angle * blend + Math.sin(index * 2.4) * 5 * loose;
+    return `translate3d(${px}px, ${py}px, 0) rotate(${tilt}deg) scale(${ringWidth / (width * depth)})`;
+  });
+  const zIndex = useTransform(progress, (p) =>
+    Math.round(100 / (p < 0.55 ? opening.depth : closing.depth)),
   );
-  // The outside cards peel off first. The middle card lands on top of the stack.
-  const order = Math.abs(slot) / Math.max(1, (total - 1) / 2);
-  const delay = (1 - order) * 0.09;
-  const stack = pose(tilt * size * 0.014, 0, slot === 0 ? -2 : tilt * 12, stackWidth / width);
-  const transform = useTransform(
-    progress,
-    [0, 0.17, 0.26, 0.44, 0.64, 0.78, 0.79 + delay, 0.89 + delay, 1],
-    [
-      pose(
-        startX * 1.12 + Math.cos(index * 2.4) * pitch * 0.25,
-        startY * 1.14 + tilt * pitch * 0.4,
-        tilt * 33,
-        startScale * 1.3,
-      ),
-      strip,
-      strip,
-      circle,
-      circle,
-      arc,
-      arc,
-      stack,
-      stack,
-    ],
-    { ease: easeInOut },
-  );
-  const opacity = useTransform(progress, [0, 0.09], [0, 1]);
-
+  const opacity = useTransform(progress, [0, 0.07], [0, 1]);
   return (
     <motion.div
       className="absolute"
@@ -93,7 +110,7 @@ function FlipCard({
         transform,
         opacity,
         perspective: 900,
-        zIndex: total - Math.floor(Math.abs(slot)),
+        zIndex,
       }}
       aria-hidden="true"
     >
@@ -159,6 +176,8 @@ export default function ScrollMorphHero({
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const reduced = !!useReducedMotion();
+  const pointerX = useSpring(0, { stiffness: 90, damping: 20 });
+  const pointerY = useSpring(0, { stiffness: 90, damping: 20 });
   const [{ size, viewWidth, viewHeight }, setDimensions] = useState({
     size: 0,
     viewWidth: 0,
@@ -179,6 +198,16 @@ export default function ScrollMorphHero({
   return (
     <div
       ref={stage}
+      onPointerMove={(event) => {
+        if (reduced || event.pointerType !== "mouse") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        pointerX.set(((event.clientX - box.left) * 2) / box.width - 1);
+        pointerY.set(((event.clientY - box.top) * 2) / box.height - 1);
+      }}
+      onPointerLeave={() => {
+        pointerX.set(0);
+        pointerY.set(0);
+      }}
       className="relative mx-auto flex w-full items-center justify-center"
       style={{ height: "min(1150px, calc(100svh - 64px))" }}
     >
@@ -193,6 +222,8 @@ export default function ScrollMorphHero({
             viewWidth={viewWidth}
             viewHeight={viewHeight}
             progress={progress}
+            pointerX={pointerX}
+            pointerY={pointerY}
             canFlip={!reduced && ready}
           />
         ))}
