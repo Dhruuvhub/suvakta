@@ -156,14 +156,14 @@ const figures = [
 function Identity() {
   return (
     <>
-      <section className="sa-identity">
+      <section className="sa-identity" aria-label="About Suvakta">
         <h2>
           <span data-reveal="">
             Suvakta.{" "}
             <span className="sa-tags">
-              <span>Debate</span>
-              <span>Discourse</span>
-              <span>Model UN</span>
+              <span>Diplomacy</span>
+              <span>Dialogue</span>
+              <span>Democratic discourse</span>
             </span>
           </span>
           <span data-reveal="">
@@ -172,10 +172,28 @@ function Identity() {
           <span data-reveal="">side.</span>
         </h2>
         <p data-reveal="">
-          Suvakta is the Model United Nations Club of Miranda House. We represent the college at
-          conferences and organise debates, workshops and Youth Parliament sessions. New to MUN? Our
-          training starts with the rules of committee and takes you all the way to your first
-          speech.
+          SUVAKTA is the official Model United Nations (MUN) Club of Miranda House, University of
+          Delhi. Rooted in the principles of diplomacy, dialogue, and democratic discourse, Suvakta
+          is a confluence of young minds committed to understanding the forces that shape our world
+          and engaging with them through informed and purposeful deliberation.
+        </p>
+        <p data-reveal="">
+          At its core, Suvakta seeks to nurture globally conscious young leaders who can question
+          with curiosity, negotiate with conviction, and articulate with clarity. It provides a
+          space where diverse perspectives converge, ideas are challenged, and discourse becomes a
+          means of developing intellectual rigour and a nuanced understanding of global affairs.
+        </p>
+        <p data-reveal="">
+          The club is committed to creating an intellectually vibrant environment that extends
+          beyond conventional simulations, encouraging engagement with the political, social,
+          economic, and humanitarian questions that define our times. Suvakta encourages speakers
+          and delegates to examine these complex issues from multiple perspectives.
+        </p>
+        <p data-reveal="">
+          Through its conferences, workshops, training programmes, simulations, and other academic
+          engagements, Suvakta continues to foster a culture of dialogue, diplomacy, and intellectual
+          curiosity—preparing young minds to participate meaningfully in the conversations that
+          transcend borders and shape the future.
         </p>
         <Mark />
       </section>
