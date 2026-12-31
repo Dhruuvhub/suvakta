@@ -364,7 +364,7 @@ export function WheelCarousel({
         onKeyDown={handleKeyDown}
       >
         <div
-          className="flex h-full shrink-0 items-center justify-center"
+          className="flex h-full shrink-0 items-center justify-center px-2 py-4 md:px-5"
           style={{
             width: `${photoWidth}%`,
             backgroundColor: palette.background,
@@ -422,7 +422,10 @@ export function WheelCarousel({
             const y = radius * Math.sin(radians);
             const distance = Math.min(Math.abs(offset) / visibleItems, 1);
             const opacity = Math.cos((distance * Math.PI) / 2);
-            const scale = 1 - Math.min(Math.abs(offset) * 0.04, 0.45);
+            const scale =
+              1 +
+              0.09 * Math.max(0, 1 - Math.abs(offset)) -
+              Math.min(Math.abs(offset) * 0.04, 0.45);
             const selected = Math.abs(offset) < 0.5;
 
             return (

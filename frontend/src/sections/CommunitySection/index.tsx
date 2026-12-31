@@ -1,7 +1,14 @@
 import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import ScrollMorphHero from "@/components/ui/scroll-morph-hero";
+import ScrollMorphHero, { CoreTeamHeading } from "@/components/ui/scroll-morph-hero";
 import WheelCarousel from "@/components/ui/wheel-carousel";
 import { GALLERY_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
 
@@ -17,37 +24,56 @@ export const CommunitySection = () => {
   const [expanded, setExpanded] = useState(false);
   const reduced = useReducedMotion();
   const ring = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLElement>(null);
+  // Begin gathering the photos on approach. The sticky panel releases at 1.
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start 55%", "end end"] });
+  const progress = useTransform(scrollYProgress, (value) => (reduced ? 0.55 : value));
+  const [ready, setReady] = useState(!!reduced);
+  useMotionValueEvent(progress, "change", (value) => {
+    const inRing = value >= 0.43 && value <= 0.72;
+    if (ready !== inRing) setReady(inRing);
+    if (expanded && !inRing) {
+      ring.current?.removeAttribute("inert");
+      setExpanded(false);
+    }
+  });
   function toggle(open: boolean) {
     setExpanded(open);
     ring.current?.toggleAttribute("inert", open);
-    if (open)
-      ring.current?.parentElement?.scrollIntoView({
-        block: "center",
-        behavior: reduced ? "instant" : "smooth",
-      });
-    else ring.current?.querySelector("button")?.focus({ preventScroll: true });
+    if (!open) ring.current?.querySelector("button")?.focus({ preventScroll: true });
   }
   return (
     <section
       id="core-team"
-      className="section-copy relative z-[2] overflow-hidden rounded-t-[46.1538px] bg-suvakta-50 py-8 md:rounded-t-[42.6667px]"
+      ref={track}
+      className="section-copy relative z-[2] overflow-clip rounded-t-[46.1538px] bg-suvakta-50 motion-safe:h-[calc(100dvh+120svh)] md:rounded-t-[42.6667px]"
     >
       <div className="pointer-events-none absolute left-[-1.92308px] top-[-1.92308px] h-[48.0769px] w-[calc(100%_+_3.84615px)] rounded-t-[92.3077px] border border-b-transparent border-l-suvakta-900 border-r-suvakta-900 border-t-suvakta-900 md:left-[-1.77778px] md:top-[-1.77778px] md:h-[44.4444px] md:w-[calc(100%_+_3.55556px)] md:rounded-t-[85.3333px]" />
       <div
-        className="relative"
+        className="sticky top-0 grid place-items-center overflow-hidden pt-14 motion-safe:h-[100dvh] motion-reduce:py-8"
         onKeyDown={(e) => {
           if (expanded && e.key === "Escape") toggle(false);
         }}
       >
         <motion.div
           ref={ring}
+          className="w-full"
           initial={false}
           animate={{ opacity: expanded ? 0 : 1, scale: expanded && !reduced ? 1.14 : 1 }}
           transition={{ duration: reduced ? 0 : 0.38 }}
         >
-          <ScrollMorphHero images={photos} expanded={expanded} onExplore={() => toggle(true)} />
+          <ScrollMorphHero
+            images={photos}
+            expanded={expanded}
+            ready={ready}
+            progress={progress}
+            onExplore={() => toggle(true)}
+          />
         </motion.div>
-        <div id="core-team-members">
+        <div
+          id="core-team-members"
+          className="absolute inset-x-0 bottom-0 top-14 pointer-events-none"
+        >
           <AnimatePresence>
             {expanded && (
               <motion.div
@@ -58,13 +84,11 @@ export const CommunitySection = () => {
                   transition: { delay: reduced ? 0 : 0.18, duration: reduced ? 0 : 0.45 },
                 }}
                 exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2 } }}
-                className="absolute inset-0 mx-auto flex max-w-[940px] flex-col items-center justify-center px-4 text-suvakta-900"
+                className="pointer-events-auto absolute inset-0 mx-auto flex max-w-[900px] flex-col items-center justify-center gap-[clamp(12px,3.6svh,38px)] px-3 py-5 text-suvakta-900"
               >
-                <h2 className="text-center text-[clamp(24px,4vw,48px)] font-medium leading-tight tracking-[-0.045em]">
-                  OUR CORE TEAM
-                </h2>
+                <CoreTeamHeading />
                 <div
-                  className="h-[67%] max-h-[540px] w-full"
+                  className="h-[min(82vw,61svh,480px)] min-h-0 w-full"
                   ref={(el) => {
                     if (el && !el.contains(document.activeElement))
                       el.querySelector<HTMLElement>("[role=listbox]")?.focus({
@@ -77,25 +101,26 @@ export const CommunitySection = () => {
                     mode="custom"
                     background="transparent"
                     panelColor="#cfe2e3"
-                    selectedColor="#173d41"
+                    selectedColor="#172a2d"
                     textColor="#53777b"
                     markerColor="#e9a638"
-                    markerSize={10}
-                    markerGap={8}
-                    apexInset={25}
-                    photoWidth={39}
+                    markerSize={11}
+                    markerGap={10}
+                    apexInset={22}
+                    photoWidth={43}
                     photoRadius={20}
                     visibleItems={4}
                     radius={235}
                     spacing={13}
                     appear={false}
-                    photoClassName="shadow-lg"
+                    itemClassName="aria-selected:font-extrabold transition-colors"
+                    photoClassName="border-[4px] md:border-[6px] border-white ring-1 ring-suvakta-900 shadow-[0_6px_0_#172a2d30,0_12px_26px_#172a2d1a]"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => toggle(false)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-suvakta-900 px-5 text-sm font-bold hover:bg-white"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 border-suvakta-900 bg-white px-5 text-sm font-bold shadow-[0_4px_0_#172a2d40] transition-colors hover:bg-suvakta-200"
                 >
                   <ArrowLeft size={16} />
                   Back to overview
