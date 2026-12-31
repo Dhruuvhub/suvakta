@@ -25,12 +25,12 @@ export const CommunitySection = () => {
   const reduced = useReducedMotion();
   const ring = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLElement>(null);
-  // Start once pinned so scatter fills the approach and every phase finishes before unpinning.
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  // Begin gathering the photos on approach. The sticky panel releases at 1.
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start 55%", "end end"] });
   const progress = useTransform(scrollYProgress, (value) => (reduced ? 0.55 : value));
   const [ready, setReady] = useState(!!reduced);
   useMotionValueEvent(progress, "change", (value) => {
-    const inRing = value >= 0.42 && value <= 0.69;
+    const inRing = value >= 0.43 && value <= 0.72;
     if (ready !== inRing) setReady(inRing);
     if (expanded && !inRing) {
       ring.current?.removeAttribute("inert");
@@ -46,7 +46,7 @@ export const CommunitySection = () => {
     <section
       id="core-team"
       ref={track}
-      className="section-copy relative z-[2] overflow-clip rounded-t-[46.1538px] bg-suvakta-50 motion-safe:h-[calc(100dvh+180svh)] md:rounded-t-[42.6667px]"
+      className="section-copy relative z-[2] overflow-clip rounded-t-[46.1538px] bg-suvakta-50 motion-safe:h-[calc(100dvh+120svh)] md:rounded-t-[42.6667px]"
     >
       <div className="pointer-events-none absolute left-[-1.92308px] top-[-1.92308px] h-[48.0769px] w-[calc(100%_+_3.84615px)] rounded-t-[92.3077px] border border-b-transparent border-l-suvakta-900 border-r-suvakta-900 border-t-suvakta-900 md:left-[-1.77778px] md:top-[-1.77778px] md:h-[44.4444px] md:w-[calc(100%_+_3.55556px)] md:rounded-t-[85.3333px]" />
       <div
