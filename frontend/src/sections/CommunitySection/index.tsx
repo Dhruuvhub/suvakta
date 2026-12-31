@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useLenis } from "lenis/react";
 import {
   AnimatePresence,
   motion,
@@ -23,40 +24,42 @@ const photos = team.map((item) => item.image);
 export const CommunitySection = () => {
   const [expanded, setExpanded] = useState(false);
   const reduced = useReducedMotion();
-  const ring = useRef<HTMLDivElement>(null);
+  const wheel = useRef<HTMLDialogElement>(null);
+  const lenis = useLenis();
   const track = useRef<HTMLElement>(null);
   // Begin gathering the photos on approach. The sticky panel releases at 1.
   const { scrollYProgress } = useScroll({ target: track, offset: ["start 55%", "end end"] });
   const progress = useTransform(scrollYProgress, (value) => (reduced ? 0.55 : value));
   const [ready, setReady] = useState(!!reduced);
   useMotionValueEvent(progress, "change", (value) => {
-    const inRing = value >= 0.43 && value <= 0.72;
+    const inRing = value >= 0.43 && value <= 0.67;
     if (ready !== inRing) setReady(inRing);
-    if (expanded && !inRing) {
-      ring.current?.removeAttribute("inert");
-      setExpanded(false);
-    }
   });
-  function toggle(open: boolean) {
-    setExpanded(open);
-    ring.current?.toggleAttribute("inert", open);
-    if (!open) ring.current?.querySelector("button")?.focus({ preventScroll: true });
-  }
+  useLayoutEffect(() => {
+    const dialog = wheel.current;
+    if (!expanded || !dialog) return;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    const wasStopped = lenis?.isStopped;
+    lenis?.stop();
+    root.style.overflow = "hidden";
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[role=listbox]")?.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      root.style.overflow = overflow;
+      if (!wasStopped) lenis?.start();
+    };
+  }, [expanded, lenis]);
   return (
     <section
       id="core-team"
       ref={track}
-      className="section-copy relative z-[2] overflow-clip rounded-t-[46.1538px] bg-suvakta-50 motion-safe:h-[calc(100dvh+120svh)] md:rounded-t-[42.6667px]"
+      className="section-copy relative z-[2] overflow-clip rounded-t-[46.1538px] bg-suvakta-50 motion-safe:h-[calc(100dvh+190svh)] md:rounded-t-[42.6667px]"
     >
       <div className="pointer-events-none absolute left-[-1.92308px] top-[-1.92308px] h-[48.0769px] w-[calc(100%_+_3.84615px)] rounded-t-[92.3077px] border border-b-transparent border-l-suvakta-900 border-r-suvakta-900 border-t-suvakta-900 md:left-[-1.77778px] md:top-[-1.77778px] md:h-[44.4444px] md:w-[calc(100%_+_3.55556px)] md:rounded-t-[85.3333px]" />
-      <div
-        className="sticky top-0 grid place-items-center overflow-hidden pt-14 motion-safe:h-[100dvh] motion-reduce:py-8"
-        onKeyDown={(e) => {
-          if (expanded && e.key === "Escape") toggle(false);
-        }}
-      >
+      <div className="sticky top-0 grid place-items-center overflow-hidden pt-14 motion-safe:h-[100dvh] motion-reduce:py-8">
         <motion.div
-          ref={ring}
           className="w-full"
           initial={false}
           animate={{ opacity: expanded ? 0 : 1, scale: expanded && !reduced ? 1.14 : 1 }}
@@ -67,12 +70,19 @@ export const CommunitySection = () => {
             expanded={expanded}
             ready={ready}
             progress={progress}
-            onExplore={() => toggle(true)}
+            onExplore={() => setExpanded(true)}
           />
         </motion.div>
-        <div
+        <dialog
+          ref={wheel}
           id="core-team-members"
-          className="absolute inset-x-0 bottom-0 top-14 pointer-events-none"
+          aria-label="Our core team"
+          data-lenis-prevent
+          onCancel={(e) => {
+            e.preventDefault();
+            setExpanded(false);
+          }}
+          className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-suvakta-50 p-0 backdrop:bg-transparent"
         >
           <AnimatePresence>
             {expanded && (
@@ -87,15 +97,7 @@ export const CommunitySection = () => {
                 className="pointer-events-auto absolute inset-0 mx-auto flex max-w-[900px] flex-col items-center justify-center gap-[clamp(12px,3.6svh,38px)] px-3 py-5 text-suvakta-900"
               >
                 <CoreTeamHeading />
-                <div
-                  className="h-[min(82vw,61svh,480px)] min-h-0 w-full"
-                  ref={(el) => {
-                    if (el && !el.contains(document.activeElement))
-                      el.querySelector<HTMLElement>("[role=listbox]")?.focus({
-                        preventScroll: true,
-                      });
-                  }}
-                >
+                <div className="h-[min(82vw,61svh,480px)] min-h-0 w-full">
                   <WheelCarousel
                     items={team}
                     mode="custom"
@@ -119,7 +121,7 @@ export const CommunitySection = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => toggle(false)}
+                  onClick={() => setExpanded(false)}
                   className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 border-suvakta-900 bg-white px-5 text-sm font-bold shadow-[0_4px_0_#172a2d40] transition-colors hover:bg-suvakta-200"
                 >
                   <ArrowLeft size={16} />
@@ -128,7 +130,7 @@ export const CommunitySection = () => {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </dialog>
       </div>
     </section>
   );

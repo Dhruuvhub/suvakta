@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { easeInOut, motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-// One reversible timeline. Flat intervals hold the line, ring and final arc.
-const stops = [0, 0.2, 0.24, 0.46, 0.68, 0.95];
 function pose(x: number, y: number, angle: number, scale: number) {
   return `translate3d(${x}px, ${y}px, 0px) rotate(${angle}deg) scale(${scale})`;
 }
@@ -13,16 +11,18 @@ function FlipCard({
   total,
   size,
   viewWidth,
+  viewHeight,
   progress,
-  reduced,
+  canFlip,
 }: {
   src: string;
   index: number;
   total: number;
   size: number;
   viewWidth: number;
+  viewHeight: number;
   progress: MotionValue<number>;
-  reduced: boolean;
+  canFlip: boolean;
 }) {
   const slot = index - (total - 1) / 2;
   const angle = (slot * 360) / total;
@@ -30,11 +30,23 @@ function FlipCard({
   const radius = size * 0.405;
   const x = Math.sin(rad) * radius;
   const y = -Math.cos(rad) * radius;
-  const width = (radius * 4.7) / total;
+  const ringWidth = (radius * 4.7) / total;
 
-  const scatter = index * 2.4;
-  const line = pose((slot * size * 0.94) / total, 0, 0, 0.46);
-  const circle = pose(x, y, angle, 1);
+  // Fold the strip into staggered rows so each photo stays legible on narrow screens.
+  const rows = viewWidth > viewHeight * 1.45 ? 2 : viewWidth > viewHeight ? 3 : 5;
+  const columns = Math.ceil(total / rows);
+  const row = index % rows;
+  const count = Math.ceil((total - row) / rows);
+  const pitch = Math.min((viewWidth * 0.94) / columns, (viewHeight * 0.9) / (rows * 1.41));
+  const startX = (Math.floor(index / rows) - (count - 1) / 2) * pitch;
+  const startY = (row - (rows - 1) / 2) * pitch * 1.41;
+  const tilt = Math.sin(index * 2.4);
+  // Lay out the image at its largest size so the animation only scales it down.
+  const stackWidth = size * 0.27;
+  const width = Math.max(stackWidth, pitch * 0.86 * 1.3);
+  const startScale = (pitch * 0.86) / width;
+  const strip = pose(startX, startY, tilt * 4, startScale);
+  const circle = pose(x, y, angle, ringWidth / width);
   // Keep both ends of the arch inside the viewport, including on narrow phones.
   const arcAngle = (slot * 140) / Math.max(1, total - 1);
   const arcRad = (arcAngle * Math.PI) / 180;
@@ -45,37 +57,50 @@ function FlipCard({
     arcAngle,
     (arcRadius * 2.04) / (total * width),
   );
+  // The outside cards peel off first. The middle card lands on top of the stack.
+  const order = Math.abs(slot) / Math.max(1, (total - 1) / 2);
+  const delay = (1 - order) * 0.09;
+  const stack = pose(tilt * size * 0.014, 0, slot === 0 ? -2 : tilt * 12, stackWidth / width);
   const transform = useTransform(
     progress,
-    stops,
+    [0, 0.17, 0.26, 0.44, 0.64, 0.78, 0.79 + delay, 0.89 + delay, 1],
     [
       pose(
-        Math.cos(scatter) * size * 0.62,
-        Math.sin(scatter) * size * 0.55,
-        Math.sin(scatter) * 100,
-        0.6,
+        startX * 1.12 + Math.cos(index * 2.4) * pitch * 0.25,
+        startY * 1.14 + tilt * pitch * 0.4,
+        tilt * 33,
+        startScale * 1.3,
       ),
-      line,
-      line,
+      strip,
+      strip,
       circle,
       circle,
       arc,
+      arc,
+      stack,
+      stack,
     ],
     { ease: easeInOut },
   );
-  const opacity = useTransform(progress, [0, 0.13], [0, 1]);
+  const opacity = useTransform(progress, [0, 0.09], [0, 1]);
 
   return (
     <motion.div
       className="absolute"
-      style={{ width, height: width * 1.41, transform, opacity, perspective: 900 }}
+      style={{
+        width,
+        height: width * 1.41,
+        transform,
+        opacity,
+        perspective: 900,
+        zIndex: total - Math.floor(Math.abs(slot)),
+      }}
       aria-hidden="true"
     >
-      {" "}
       <motion.div
         className="relative h-full w-full"
         style={{ transformStyle: "preserve-3d" }}
-        whileHover={reduced ? undefined : { rotateY: 180 }}
+        whileHover={canFlip ? { rotateY: 180 } : undefined}
         transition={{ type: "spring", stiffness: 240, damping: 22 }}
       >
         <img
@@ -84,7 +109,7 @@ function FlipCard({
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="absolute inset-0 h-full w-full rounded-[18%/13%] object-cover shadow-lg"
+          className="absolute inset-0 h-full w-full rounded-[18%/13%] object-cover shadow-md"
           style={{
             backfaceVisibility: "hidden",
             objectPosition: 30 + (index % 3) * 20 + "% center",
@@ -134,14 +159,18 @@ export default function ScrollMorphHero({
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const reduced = !!useReducedMotion();
-  const [{ size, viewWidth }, setDimensions] = useState({ size: 0, viewWidth: 0 });
-  const opacity = useTransform(progress, [0.37, 0.46, 0.68, 0.78], [0, 1, 1, 0]);
+  const [{ size, viewWidth, viewHeight }, setDimensions] = useState({
+    size: 0,
+    viewWidth: 0,
+    viewHeight: 0,
+  });
+  const opacity = useTransform(progress, [0.39, 0.46, 0.64, 0.72], [0, 1, 1, 0]);
   const y = useTransform(opacity, [0, 1], [14, 0]);
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setDimensions({ size: Math.min(width, height), viewWidth: width });
+      setDimensions({ size: Math.min(width, height), viewWidth: width, viewHeight: height });
     });
     observer.observe(stage.current!);
     return () => observer.disconnect();
@@ -151,7 +180,7 @@ export default function ScrollMorphHero({
     <div
       ref={stage}
       className="relative mx-auto flex w-full items-center justify-center"
-      style={{ height: "min(110vw, 1000px, calc(100svh - 64px))" }}
+      style={{ height: "min(1150px, calc(100svh - 64px))" }}
     >
       {size > 0 &&
         images.map((src, index) => (
@@ -162,8 +191,9 @@ export default function ScrollMorphHero({
             total={images.length}
             size={size}
             viewWidth={viewWidth}
+            viewHeight={viewHeight}
             progress={progress}
-            reduced={reduced}
+            canFlip={!reduced && ready}
           />
         ))}
       <motion.div className="relative text-center" style={{ opacity, y }}>
