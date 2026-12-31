@@ -57,6 +57,7 @@ type Field =
   | (typeof counts)[number]
   | (typeof strings)[number]
   | "joinedOn"
+  | "email"
   | "collegeEmail"
   | "avatarUrl"
   | "conferences";
@@ -101,6 +102,12 @@ function parse(body: unknown): Changes {
     } else if ((strings as readonly string[]).includes(key)) {
       if (key === "name") check(text(value), "Full name is required.");
       changes[key] = optional(value);
+    } else if (key === "email") {
+      check(
+        text(value, 254) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()),
+        "Enter a valid sign-in email.",
+      );
+      changes.email = value.trim().toLowerCase();
     } else if (key === "collegeEmail") {
       const email = optional(value, 254)?.toLowerCase() ?? null;
       check(
@@ -185,6 +192,7 @@ async function apply(
       | (typeof counts)[number]
       | (typeof strings)[number]
       | "avatarUrl"
+      | "email"
       | "collegeEmail"
     >),
     updatedAt: new Date(),
@@ -203,6 +211,16 @@ async function apply(
       });
   }
   await tx.user.update({ where: { id: user.id }, data });
+  if (changes.email) {
+    // A reset requested under the previous address must not change the password later.
+    await tx.passwordReset.updateMany({
+      where: { userId: user.id, status: "requested" },
+      data: {
+        status: "rejected", pendingHash: null, reviewedAt: new Date(),
+        reason: "Sign-in email changed. Request a new reset with your current email.",
+      },
+    });
+  }
 }
 // Keep lists small even when every member has a photograph. Only return
 // approved pictures, never pending requests or private profile fields.
@@ -287,6 +305,14 @@ router.post(["/me", "/admin/:id"], async (req, res) => {
     }
     check(Object.keys(patch).length, "No changes to save.");
     validateTotals(user, patch);
+    if (patch.email) {
+      check(user.role === "member", "Only member sign-in emails can be changed.", 403);
+      const taken = await tx.user.findUnique({
+        where: { email: String(patch.email) },
+        select: { id: true },
+      });
+      check(!taken, "This sign-in email is already in use.", 409);
+    }
     if (patch.collegeEmail) {
       const taken = await tx.user.findFirst({
         where: { collegeEmail: String(patch.collegeEmail), id: { not: id } },
@@ -386,7 +412,7 @@ router.use(
       return void res.status(err.status).json({ error: err.message });
     if (err.code === "P2002")
       return void res.status(409).json({
-        error: "This college email is already in use.",
+        error: "That email is already in use. Choose another address.",
       });
     next(err);
   },

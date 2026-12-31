@@ -25,6 +25,7 @@ export const fields = {
 };
 export const labels = {
   ...fields,
+  email: "Sign-in email",
   ...counts,
   avatarUrl: "Profile photograph",
   conferences: "Conferences attended",

@@ -446,11 +446,9 @@ export function ResourcesPage() {
                 onChange={(e) => setCategory(e.target.value)}
               >
                 <option value="">All categories</option>
-                {data.categories
-                  .filter((c) => view !== "library" || folders.has(c) || category === c)
-                  .map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
+                {data.categories.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
               </select>
             </div>
             {view === "library" && !showFolders && (

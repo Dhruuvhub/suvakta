@@ -19,9 +19,9 @@ export function useAppNavigate() {
   const { startTransition } = usePageTransition();
 
   return (to: string, from?: string) => {
-    if (to === "/#samanjasya" && window.location.pathname === "/") {
+    if (to.startsWith("/#") && window.location.pathname === "/") {
       // Let the mobile menu release its scroll lock before moving the page.
-      requestAnimationFrame(() => scrollToSection("samanjasya", lenis));
+      requestAnimationFrame(() => scrollToSection(to.slice(2), lenis));
       return;
     }
     if (isHashOnlyHomeLink(to) || !to.startsWith("/")) return;

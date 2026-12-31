@@ -32,11 +32,13 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
   const { user } = useAuth();
   const direct = user?.role === "admin";
   const [editing, edit] = useState<Profile | null>(null);
+  const [emailEdit, setEmailEdit] = useState<Profile | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [notice, setNotice] = useState("");
   function finish(message: string) {
     setNotice(message);
     edit(null);
+    setEmailEdit(null);
     refresh();
     window.scrollTo(0, 0);
   }
@@ -77,9 +79,22 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               <small>{memberId ? "Member profile" : "My profile"}</small>
               <h1>{profile.name || "Member"}</h1>
               <div>{profile.email}</div>
+              {profile.role === "member" && !editing && !emailEdit && (
+                <button
+                  className="club-link"
+                  disabled={photoBusy}
+                  onClick={() => {
+                    setNotice("");
+                    setEmailEdit(profile);
+                  }}
+                >
+                  <Pencil size={14} />
+                  {direct ? "Change email" : "Request email change"}
+                </button>
+              )}
             </div>
           </div>
-          {!editing && (
+          {!editing && !emailEdit && (
             <button
               type="button"
               disabled={photoBusy}
@@ -93,7 +108,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               {direct ? "Edit profile" : "Request changes"}
             </button>
           )}
-          {!direct && (
+          {!direct && !emailEdit && (
             <PhotoPicker
               autoSave
               photo={profile.avatarUrl}
@@ -109,7 +124,15 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
             {notice}
           </p>
         )}
-        {editing ? (
+        {emailEdit ? (
+          <EmailEditor
+            initial={emailEdit}
+            direct={direct}
+            url={url}
+            cancel={() => setEmailEdit(null)}
+            finish={finish}
+          />
+        ) : editing ? (
           <Editor
             initial={editing}
             photoBusy={photoBusy}
@@ -162,6 +185,59 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
         )}
       </div>
     </Portal>
+  );
+}
+
+function EmailEditor({ initial, direct, url, cancel, finish }: {
+  initial: Profile;
+  direct: boolean;
+  url: string;
+  cancel: () => void;
+  finish: (message: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const email = String(new FormData(event.currentTarget).get("email")).trim().toLowerCase();
+    if (email === initial.email.toLowerCase()) {
+      setError("Enter a different sign-in email.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await api.post(url, { version: initial.updatedAt, changes: { email } });
+      finish(direct
+        ? "Sign-in email updated. The member can use the new address with their existing password."
+        : "Email change requested. Keep using your current address until an admin approves it.");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="club-panel">
+      <h2>{direct ? "Change sign-in email" : "Request email change"}</h2>
+      <p>{direct
+        ? "Verify the address with the member. Saving changes their login immediately."
+        : "Keep signing in with your current address until an admin approves the change."}</p>
+      <form onSubmit={submit}>
+        <label>
+          New sign-in email
+          <input autoFocus required type="email" name="email" maxLength={254} autoCapitalize="none" />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <div className="club-actions">
+          <button className="club-primary" disabled={busy}>
+            {busy ? "Please wait…" : direct ? "Save email" : "Send request"}
+          </button>
+          <button type="button" className="club-link" disabled={busy} onClick={cancel}>Cancel</button>
+        </div>
+      </form>
+    </section>
   );
 }
 

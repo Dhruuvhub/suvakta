@@ -300,7 +300,7 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
                             return;
                           }
                           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                          if (isHashOnlyHomeLink(to) && to !== "/#samanjasya") return;
+                          if (isHashOnlyHomeLink(to) && window.location.pathname !== "/") return;
                           if (!to.startsWith("/")) return;
 
                           event.preventDefault();

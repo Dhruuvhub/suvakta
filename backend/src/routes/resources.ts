@@ -14,6 +14,8 @@ const categories = [
   "Rules of procedure",
   "Position papers",
   "Committee guides",
+  "GSL",
+  "Sample Articles (IP)",
   "Other",
 ];
 const metadata = {
