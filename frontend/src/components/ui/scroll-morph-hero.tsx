@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { easeInOut, motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-// One reversible timeline. Flat intervals hold the line, ring and final arc.
-const stops = [0, 0.2, 0.24, 0.46, 0.68, 0.95];
-function pose(x: number, y: number, angle: number, scale: number) {
-  return `translate3d(${x}px, ${y}px, 0px) rotate(${angle}deg) scale(${scale})`;
+// One reversible timeline. Flat intervals hold the line, ring and completed arch.
+const stops = [0, 0.22, 0.27, 0.45, 0.65, 0.9];
+function pose(x: number, y: number, angle: number, scale: number, z = 0) {
+  return `translate3d(${x}px, ${y}px, ${z}px) rotate(${angle}deg) scale(${scale})`;
 }
 function FlipCard({
   src,
@@ -13,6 +13,7 @@ function FlipCard({
   total,
   size,
   viewWidth,
+  stageHeight,
   progress,
   reduced,
 }: {
@@ -21,54 +22,72 @@ function FlipCard({
   total: number;
   size: number;
   viewWidth: number;
+  stageHeight: number;
   progress: MotionValue<number>;
   reduced: boolean;
 }) {
   const slot = index - (total - 1) / 2;
   const angle = (slot * 360) / total;
   const rad = (angle * Math.PI) / 180;
-  const radius = size * 0.405;
+  const radius = size * 0.395;
   const x = Math.sin(rad) * radius;
   const y = -Math.cos(rad) * radius;
-  const width = (radius * 4.7) / total;
+  const width = (radius * 5.0) / total;
+  const cardHeight = width * 1.41;
 
-  const scatter = index * 2.4;
-  const line = pose((slot * size * 0.94) / total, 0, 0, 0.46);
-  const circle = pose(x, y, angle, 1);
-  // Keep both ends of the arch inside the viewport, including on narrow phones.
-  const arcAngle = (slot * 140) / Math.max(1, total - 1);
+  // Golden-angle ellipse scatter fills the whole viewport with large depth-layered cards.
+  const scatterAngle = index * 2.399963 + 0.4;
+  const scatterDepth = 0.44 + 0.56 * Math.sqrt((index + 0.5) / total);
+  const scatterX = Math.cos(scatterAngle) * viewWidth * 0.41 * scatterDepth;
+  const scatterY = Math.sin(scatterAngle) * stageHeight * 0.34 * scatterDepth;
+  const scatterScale = 1.65 + (index % 3) * 0.28;
+  const scatterZ = (index % 3) * 24 - 24;
+  const scatterTilt = Math.sin(scatterAngle * 1.7) * 28;
+
+  // Wide horizontal line spanning across the viewport instead of clustering tightly.
+  const lineSpan = Math.min(viewWidth * 0.92, size * 2.0);
+  const lineScale = Math.min(0.96, Math.max(0.45, (lineSpan * 0.88) / (total * width)));
+  const line = pose((slot * lineSpan) / Math.max(1, total - 1), 0, 0, lineScale, 0);
+
+  const circle = pose(x, y, angle, 1, 0);
+
+  // Complete 180° elliptical arch filling the stage width & height symmetrically.
+  const arcAngle = (slot * 180) / Math.max(1, total - 1);
   const arcRad = (arcAngle * Math.PI) / 180;
-  const arcRadius = Math.min(viewWidth * 0.45, size * 0.86);
+  const arcRx = Math.min(viewWidth * 0.43, stageHeight * 0.88);
+  const arcRy = Math.min(stageHeight * 0.68, viewWidth * 0.44);
+  const arcOffsetY = arcRy / 2 + (cardHeight - width) / 4;
+  const arcTangentDeg =
+    (Math.atan2(arcRy * Math.sin(arcRad), arcRx * Math.cos(arcRad)) * 180) / Math.PI;
+  const arcLength =
+    (Math.PI / 2) * (3 * (arcRx + arcRy) - Math.sqrt((3 * arcRx + arcRy) * (arcRx + 3 * arcRy)));
+  const arcScale = Math.min(1.18, Math.max(0.55, (arcLength * 0.85) / (total * width)));
   const arc = pose(
-    Math.sin(arcRad) * arcRadius,
-    (0.68 - Math.cos(arcRad)) * arcRadius,
-    arcAngle,
-    (arcRadius * 2.04) / (total * width),
+    Math.sin(arcRad) * arcRx,
+    arcOffsetY - Math.cos(arcRad) * arcRy,
+    arcTangentDeg,
+    arcScale,
+    0,
   );
   const transform = useTransform(
     progress,
     stops,
-    [
-      pose(
-        Math.cos(scatter) * size * 0.62,
-        Math.sin(scatter) * size * 0.55,
-        Math.sin(scatter) * 100,
-        0.6,
-      ),
-      line,
-      line,
-      circle,
-      circle,
-      arc,
-    ],
+    [pose(scatterX, scatterY, scatterTilt, scatterScale, scatterZ), line, line, circle, circle, arc],
     { ease: easeInOut },
   );
-  const opacity = useTransform(progress, [0, 0.13], [0, 1]);
+  const opacity = useTransform(progress, [0, 0.04], [0.92, 1]);
 
   return (
     <motion.div
       className="absolute"
-      style={{ width, height: width * 1.41, transform, opacity, perspective: 900 }}
+      style={{
+        width,
+        height: cardHeight,
+        transform,
+        opacity,
+        perspective: 900,
+        zIndex: index % 3,
+      }}
       aria-hidden="true"
     >
       {" "}
@@ -134,14 +153,18 @@ export default function ScrollMorphHero({
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const reduced = !!useReducedMotion();
-  const [{ size, viewWidth }, setDimensions] = useState({ size: 0, viewWidth: 0 });
-  const opacity = useTransform(progress, [0.37, 0.46, 0.68, 0.78], [0, 1, 1, 0]);
+  const [{ size, viewWidth, stageHeight }, setDimensions] = useState({
+    size: 0,
+    viewWidth: 0,
+    stageHeight: 0,
+  });
+  const opacity = useTransform(progress, [0.38, 0.45, 0.65, 0.74], [0, 1, 1, 0]);
   const y = useTransform(opacity, [0, 1], [14, 0]);
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setDimensions({ size: Math.min(width, height), viewWidth: width });
+      setDimensions({ size: Math.min(width, height), viewWidth: width, stageHeight: height });
     });
     observer.observe(stage.current!);
     return () => observer.disconnect();
@@ -151,7 +174,7 @@ export default function ScrollMorphHero({
     <div
       ref={stage}
       className="relative mx-auto flex w-full items-center justify-center"
-      style={{ height: "min(110vw, 1000px, calc(100svh - 64px))" }}
+      style={{ height: "min(110vw, 1000px, calc(100svh - 64px))", perspective: 1200 }}
     >
       {size > 0 &&
         images.map((src, index) => (
@@ -162,12 +185,13 @@ export default function ScrollMorphHero({
             total={images.length}
             size={size}
             viewWidth={viewWidth}
+            stageHeight={stageHeight}
             progress={progress}
             reduced={reduced}
           />
         ))}
-      <motion.div className="relative text-center" style={{ opacity, y }}>
-        <CoreTeamHeading size={size * 0.068} />
+      <motion.div className="relative z-10 text-center" style={{ opacity, y }}>
+        <CoreTeamHeading size={size * 0.064} />
         <button
           type="button"
           onClick={onExplore}

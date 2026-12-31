@@ -325,21 +325,30 @@
   color: var(--teal);
   flex-shrink: 0;
 }
-/* Stretch the rank button over the row without nesting interactive elements. */
-.podium-trigger::after {
+.club-standing .podium-trigger {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+}
+.member-trigger {
+  text-align: left;
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.member-trigger::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 12px;
 }
-.podium-trigger:hover::after {
+.member-trigger:hover::after {
   background: #2260640a;
 }
-.club .podium-trigger:focus-visible {
+.club .member-trigger:focus-visible {
   outline: none;
 }
-.podium-trigger:focus-visible::after {
+.member-trigger:focus-visible::after {
   outline: 3px solid #4da3ac;
   outline-offset: 2px;
 }

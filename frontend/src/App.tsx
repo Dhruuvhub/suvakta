@@ -17,6 +17,7 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { AdminPage } from "@/pages/AdminPage";
 import { ResourcesPage } from "@/pages/ResourcesPage";
+import { PublicMemberPage } from "@/components/PublicMemberCard";
 
 // Only load the WebGL gallery and its slider when someone opens the gallery.
 const GalleryPage = lazy(() =>
@@ -45,6 +46,7 @@ function AppRoutes() {
   return (
     <div className="min-h-full w-full">
       <Routes>
+        <Route path="/members/:memberId" element={<PublicMemberPage />} />
         <Route element={<RankedPages />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/gallery" element={

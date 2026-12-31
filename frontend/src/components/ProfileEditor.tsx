@@ -6,6 +6,7 @@ import { useHomepageMessage } from "@/hooks/useHomepageMessage";
 import { api } from "@/lib/api";
 import { Avatar, Portal, displayDate } from "./Portal";
 import { PhotoPicker } from "./MemberForm";
+import { PublicMemberButton } from "./PublicMemberCard";
 import {
   Experience,
   Conferences,
@@ -79,6 +80,9 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               <small>{memberId ? "Member profile" : "My profile"}</small>
               <h1>{profile.name || "Member"}</h1>
               <div>{profile.email}</div>
+              {profile.role === "member" && (
+                <div><PublicMemberButton id={profile.id} className="club-link">View public profile</PublicMemberButton></div>
+              )}
               {profile.role === "member" && !editing && !emailEdit && (
                 <button
                   className="club-link"

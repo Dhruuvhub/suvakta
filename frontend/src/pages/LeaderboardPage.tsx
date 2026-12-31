@@ -8,6 +8,7 @@ import { useMemberPhotos } from "@/hooks/useMemberPhotos";
 import { useAuth } from "@/context/AuthContext";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
+import { PublicMemberButton } from "@/components/PublicMemberCard";
 
 const loadPodiumCard = () => import("@/components/PodiumCard");
 const PodiumCard = lazy(loadPodiumCard);
@@ -88,11 +89,13 @@ export function LeaderboardPage() {
                 <Avatar
                   src={photos.get(row.id)?.avatarUrl}
                   rank={row.rank}
-                  canEnlarge={!isPodium(row)}
+                  canEnlarge={false}
                 />
                 <div className="club-grow">
                   <h3>
-                    {row.name || "Member"}{" "}
+                    <PublicMemberButton id={row.id} className="member-trigger">
+                      {row.name || "Member"}
+                    </PublicMemberButton>{" "}
                     {user?.id === row.id && (
                       <span className="club-good">You</span>
                     )}

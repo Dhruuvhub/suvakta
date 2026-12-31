@@ -133,6 +133,7 @@ export function WheelCarousel({
   const appliedActiveIndexRef = useRef<number | null>(null);
   const velocityRef = useRef(0);
   const draggingRef = useRef(false);
+  const movedRef = useRef(0);
   const dragOriginRef = useRef({ y: 0, rotation: startingIndex });
   const previousDragRotationRef = useRef(startingIndex);
   const frameRef = useRef<number | null>(null);
@@ -234,23 +235,6 @@ export function WheelCarousel({
   );
 
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    const handleWheel = (event: globalThis.WheelEvent) => {
-      if (event.ctrlKey || event.metaKey) return; // don't hijack pinch-zoom
-      event.preventDefault();
-      const delta = event.deltaY * scrollSpeed;
-      commitRotation(rotationRef.current + delta);
-      velocityRef.current = delta * 0.2;
-      runAnimation();
-    };
-
-    stage.addEventListener("wheel", handleWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", handleWheel);
-  }, [commitRotation, runAnimation, scrollSpeed]);
-
-  useEffect(() => {
     if (activeIndex === undefined) return;
     const controlledIndex = wrapIndex(activeIndex, itemCount);
     if (appliedActiveIndexRef.current === controlledIndex) return;
@@ -271,18 +255,22 @@ export function WheelCarousel({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || event.pointerType === "touch") return;
     draggingRef.current = true;
+    movedRef.current = 0;
     setIsDragging(true);
     velocityRef.current = 0;
     dragOriginRef.current = { y: event.clientY, rotation: rotationRef.current };
     previousDragRotationRef.current = rotationRef.current;
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     const distance = event.clientY - dragOriginRef.current.y;
+    movedRef.current = Math.max(movedRef.current, Math.abs(distance));
+    if (movedRef.current > 4 && !event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const nextRotation = dragOriginRef.current.rotation - distance * dragSpeed;
     velocityRef.current = nextRotation - previousDragRotationRef.current;
     previousDragRotationRef.current = nextRotation;
@@ -342,7 +330,6 @@ export function WheelCarousel({
     >
       <div
         ref={stageRef}
-        data-lenis-prevent
         role="listbox"
         aria-label="Core team"
         aria-activedescendant={
@@ -352,7 +339,7 @@ export function WheelCarousel({
         }
         tabIndex={0}
         className={cn(
-          "flex h-full w-full touch-none select-none items-stretch overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current",
+          "flex h-full w-full touch-pan-y select-none items-stretch overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current",
           photoSide === "right" && "flex-row-reverse",
           isDragging ? "cursor-grabbing" : "cursor-grab",
         )}
@@ -434,8 +421,11 @@ export function WheelCarousel({
                 key={`${item.label}-${index}`}
                 role="option"
                 aria-selected={selected}
+                onClick={() => {
+                  if (movedRef.current < 6) moveBy(offset);
+                }}
                 className={cn(
-                  "pointer-events-none absolute top-1/2 origin-left whitespace-nowrap text-[clamp(1rem,2.4vw,1.625rem)] font-medium leading-none tracking-[-0.01em]",
+                  "pointer-events-auto absolute top-1/2 origin-left cursor-pointer whitespace-nowrap text-[clamp(1rem,2.4vw,1.625rem)] font-medium leading-none tracking-[-0.01em]",
                   itemClassName,
                 )}
                 style={{

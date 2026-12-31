@@ -358,7 +358,7 @@ export function PhotoPicker({
           <p role="status">{busy ? "Updating photo…" : message}</p>
         )}
         {registration && (
-          <p>Optional. Visible to signed-in members on the leaderboard.</p>
+          <p>Optional. Your photo appears on your public member card and the leaderboard.</p>
         )}
         {error && <p role="alert">{error}</p>}
       </div>
