@@ -1,11 +1,8 @@
 .sv-about {
-  --paper: theme("colors.suvakta.50");
-  --ink: theme("colors.suvakta.800");
-  --teal: theme("colors.suvakta.600");
-  --line: theme("colors.suvakta.200");
-  --aqua: theme("colors.suvakta.accent");
+  --paper: #dfdfdd;
+  --ink: #191919;
   --gutter: clamp(20px, 2.85vw, 68px);
-  background: white;
+  background: var(--paper);
   color: var(--ink);
   font:
     400 clamp(16px, 1.68vw, 24px)/1.25 "DM Sans",
@@ -63,8 +60,7 @@
   width: 26vw;
 }
 .sa-controls button {
-  background: white;
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: #efefed;
   gap: 0.3em;
   text-transform: uppercase;
 }
@@ -86,11 +82,11 @@
   width: min(100%, 400px);
   background: var(--ink);
   color: white;
-  border: 1px solid var(--paper);
+  border: 1px solid #eee;
 }
 .sa-controls nav a {
   height: 3em;
-  border-bottom: 1px solid var(--teal);
+  border-bottom: 1px solid #555;
 }
 .sa-controls nav a:hover,
 .sa-controls nav a:focus-visible {
@@ -101,13 +97,12 @@
 .sa-controls button:hover,
 .sa-controls > a:hover,
 .sa-footer div a:hover {
-  background: var(--aqua);
-  color: var(--ink);
+  background: #b42111;
+  color: #fff;
 }
 
 /* The centre line remains fixed while the two cut faces pull apart. */
 .sa-hero {
-  background: var(--paper);
   position: relative;
   height: 100svh;
   min-height: 380px;
@@ -146,11 +141,11 @@
   padding: 0.06em 0.42em;
 }
 .sa-crumbs a {
-  color: var(--teal);
+  color: #595959;
   font-weight: 500;
 }
 .sa-crumbs a:hover {
-  color: var(--ink);
+  color: black;
 }
 .sa-title,
 .sa-band,
@@ -183,17 +178,8 @@
 }
 .sa-band {
   height: var(--band);
-  background: theme("colors.suvakta.950");
+  background: black;
   clip-path: inset(calc(50% - 50% * var(--aperture) * var(--unfold)) 0);
-}
-.sa-band .sa-title {
-  inset: 50% 0 auto;
-  color: var(--aqua);
-}
-.sa-band canvas,
-.sa-eye-inset canvas,
-.sa-panel canvas {
-  mix-blend-mode: screen;
 }
 .sa-hairline {
   height: calc(1px + 5px * var(--split));
@@ -270,7 +256,7 @@
   }
 }
 .sa-label {
-  background: white;
+  background: #fafafa;
   color: var(--ink);
   font-size: 9.65vw;
   line-height: 0.92;
@@ -289,15 +275,12 @@
   margin-bottom: 5vw;
 }
 .sa-film {
-  background: var(--ink);
-  isolation: isolate;
   width: 22.5vw;
   aspect-ratio: 4/5;
   overflow: hidden;
   margin-top: auto;
 }
 .sa-film img {
-  mix-blend-mode: screen;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -345,13 +328,10 @@
   text-transform: uppercase;
 }
 .sa-tags span {
-  color: var(--teal);
   border: 1px solid;
   padding: 0.25em 0.35em;
 }
-.sa-eye-inset {
-  background: var(--ink);
-  isolation: isolate;
+.sa-eye-detail {
   width: 20.5vw;
   height: 10.1vw;
 }
@@ -392,7 +372,7 @@
   bottom: 0;
   width: 100%;
   height: 1px;
-  background: var(--line);
+  background: #858584;
   transform-origin: left;
   transform: scaleX(var(--rule));
 }
@@ -447,7 +427,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--aqua) 0 22%, transparent 28%) 50% 50% /
+  background: radial-gradient(circle, #ddd 0 22%, transparent 28%) 50% 50% /
     clamp(10px, 1.45vw, 28px) clamp(10px, 1.45vw, 28px);
   mask-image: radial-gradient(ellipse 43% 40% at 38% 35%, black, transparent 98%);
   transform: rotate(24deg) scaleY(0.88);
@@ -483,7 +463,7 @@
   justify-content: space-between;
   gap: 3rem;
   color: var(--ink);
-  background: white;
+  background: #fdfdfb;
   padding: 3vw;
   z-index: 1;
 }
@@ -542,7 +522,7 @@
   display: flex;
   align-items: center;
   gap: clamp(14px, 4vw, 90px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #aaa;
 }
 .sa-tabs button {
   position: relative;
@@ -570,7 +550,7 @@
     sans-serif;
   min-width: 1.5em;
   border-radius: 50%;
-  background: var(--teal);
+  background: #b72011;
   color: white;
 }
 .sa-rail {
@@ -592,7 +572,7 @@
 }
 .sa-rail strong {
   display: block;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid #aaa;
   padding-bottom: 1vw;
   font-size: clamp(22px, 2.8vw, 42px);
   line-height: 1.1;
@@ -638,7 +618,7 @@
 .sa-panel:before {
   content: "";
   z-index: -2;
-  background: radial-gradient(ellipse, transparent 15%, theme("colors.suvakta.900 / 60%") 78%) 0 0/1.05vw 1.05vw;
+  background: radial-gradient(ellipse, #0000 15%, #0008 78%) 0 0/1.05vw 1.05vw;
 }
 .sa-tiles {
   display: grid;
@@ -675,7 +655,6 @@
   animation-duration: 32s;
 }
 .sa-footer {
-  background: var(--paper);
   display: grid;
   grid-template-columns: 40% 46%;
   justify-content: space-between;
@@ -705,7 +684,7 @@
 }
 .sa-footer small {
   text-transform: uppercase;
-  color: var(--teal);
+  color: #505050;
 }
 
 @media (max-width: 740px) {
