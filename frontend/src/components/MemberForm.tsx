@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { PhotoCropper, type Crop } from "./PhotoCropper";
 import { Camera, Crop as CropIcon } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -22,6 +22,15 @@ const usgDepartments = [
 ];
 
 const positions = [
+  "Convenor",
+  "Faculty Advisor",
+  "President",
+  "Vice President",
+  "Joint Secretary",
+  "Treasurer",
+  "MUN Co Ordinator",
+  "Volunteer",
+  "Member",
   "Secretary General",
   "Director General",
   ...usgDepartments.map((name) => "USG " + name),
@@ -32,7 +41,7 @@ const photoError = `Choose a JPEG, PNG or WebP photo under ${photoLimit / 1000} 
 
 export function MemberForm() {
   const { signUp } = useAuth();
-  const navigate = useNavigate();
+  const [submitted, setSubmitted] = useState(false);
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -67,18 +76,35 @@ export function MemberForm() {
         password,
         confirmPassword,
       });
-      navigate("/dashboard", { replace: true });
+      setSubmitted(true);
+      window.scrollTo(0, 0);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
     }
   }
+  if (submitted) {
+    return (
+      <Portal guest>
+        <section className="club-panel club-login">
+          <small>Membership request sent</small>
+          <h1>Awaiting admin approval</h1>
+          <p role="status">
+            Once an admin approves your account, sign in with the email and
+            password you just registered.
+          </p>
+          <p><Link className="club-link" to="/login">Back to sign in</Link></p>
+        </section>
+      </Portal>
+    );
+  }
   return (
     <Portal guest>
       <section className="club-panel club-account">
         <small>Membership</small>
         <h1>Join Suvakta</h1>
+        <p>An admin will review your signup before you can sign in.</p>
         <form onSubmit={submit}>
           <PhotoPicker
             photo={photo}
@@ -189,7 +215,7 @@ export function MemberForm() {
           {error && <p role="alert">{error}</p>}
           <div className="club-actions">
             <button className="club-primary" disabled={busy}>
-              {busy ? "Please wait…" : "Create account"}
+              {busy ? "Please wait…" : "Request membership"}
             </button>
             <Link className="club-link" to="/login">
               Sign in instead

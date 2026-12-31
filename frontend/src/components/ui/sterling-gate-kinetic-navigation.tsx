@@ -35,7 +35,8 @@ export function KineticMobileMenu({ open, onClose }: KineticMobileMenuProps) {
 
   const links = [
     ...NAV_LINKS.filter(({ label }) => {
-      if (label === "Resources" || label === "Leaderboard") {
+      if (label === "Resources") return isAuthenticated;
+      if (label === "Leaderboard") {
         return isAuthenticated && user?.role === "member";
       }
       return true;

@@ -61,7 +61,6 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
       throw err;
     }
   }
-  const canEdit = direct || !pending;
   return (
     <Portal>
       <div className="review-wrap">
@@ -79,7 +78,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               <div>{profile.email}</div>
             </div>
           </div>
-          {canEdit && !editing && (
+          {!editing && (
             <button
               type="button"
               disabled={photoBusy}
@@ -120,14 +119,16 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
           />
         ) : (
           <>
-            {pending ? (
-              <Review
-                key={pending.id}
-                request={pending}
-                profile={profile}
-                admin={!!memberId}
-                finish={finish}
-              />
+            {pending.length > 0 ? (
+              pending.map((request) => (
+                <Review
+                  key={request.id}
+                  request={request}
+                  profile={profile}
+                  admin={!!memberId}
+                  finish={finish}
+                />
+              ))
             ) : (
               history[0] && <ReviewStatus item={history[0]} />
             )}

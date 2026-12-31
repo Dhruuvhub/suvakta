@@ -115,12 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signUp = useCallback(async (details: Registration) => {
-    const data = await api.post<{ accessToken: string; user: AuthUser }>(
-      "/api/auth/signup",
-      details,
-    );
-    setStoredToken(data.accessToken);
-    setUser(data.user);
+    await api.post("/api/auth/signup", details);
   }, []);
 
   const syncProfile = useCallback(

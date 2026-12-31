@@ -3,7 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
+import { apiProtection } from "./middleware/traffic";
 import authRoutes from "./routes/auth";
 import passwordResets from "./routes/passwordResets";
 import delegationRoutes from "./routes/delegations";
@@ -11,6 +11,7 @@ import leaderboardRoutes from "./routes/leaderboard";
 import publicRoutes from "./routes/public";
 import profiles from "./routes/profiles";
 import clubRoutes from "./routes/club";
+import resourceRoutes from "./routes/resources";
 
 const app = express();
 const PORT = parseInt(process.env.PORT || "5000", 10);
@@ -28,26 +29,17 @@ if (process.env.VERCEL === "1") {
   app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 }
 
-// Body parsing (allow up to 10MB for base64 images)
-app.use(express.json({ limit: "10mb" }));
+// Check traffic before parsing cookies, looking up sessions or querying the DB.
+app.use("/api", apiProtection());
 app.use(cookieParser());
-
-// Rate limiting on auth endpoints (10 requests per 15 min per IP)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "Too many attempts. Please try again later." },
-});
 
 // --------------- Routes ---------------
 
-app.use(["/api/auth/signin", "/api/auth/signup"], authLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/password-resets", passwordResets);
 app.use("/api/profiles",profiles);
 app.use("/api/club", clubRoutes);
+app.use("/api/resources", resourceRoutes);
 app.use("/api/delegations", delegationRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/public", publicRoutes);
@@ -70,7 +62,15 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   }
   
   if (err.type === "entity.too.large") {
-    res.status(413).json({ error: "Payload too large. Please use a smaller image." });
+    res.status(413).json({ error: "Payload too large. Please use a smaller file." });
+    return;
+  }
+  if (err.status === 415) {
+    res.status(415).json({ error: "Unsupported request encoding." });
+    return;
+  }
+  if (err.status === 400) {
+    res.status(400).json({ error: "Invalid request." });
     return;
   }
   
@@ -80,6 +80,13 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 
 // --------------- Start ---------------
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Suvakta API running on http://localhost:${PORT}`);
 });
+
+// Vercel manages its own incoming connections.
+if (process.env.VERCEL !== "1") {
+  server.headersTimeout = 10_000;
+  server.requestTimeout = 60_000;
+  server.keepAliveTimeout = 5_000;
+}

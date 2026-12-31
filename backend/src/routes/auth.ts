@@ -9,7 +9,7 @@ import {
 } from "../lib/tokens";
 import { requireAuth } from "../middleware/auth";
 import { requireAdmin } from "../middleware/admin";
-import { photoError, profileFields, text, today, validDate, validPhoto } from "../lib/club";
+import { canSignIn, photoError, profileFields, text, today, validDate, validPhoto } from "../lib/club";
 
 const router = Router();
 
@@ -85,14 +85,14 @@ router.post("/signup", async (req: Request, res: Response) => {
       }
     }
 
-    // Create user
+    // Reserve both email addresses without granting a session or membership.
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-    const user = await prisma.user.create({
+    await prisma.user.create({
       data: {
         email: email.toLowerCase().trim(),
         name: name.trim(),
         passwordHash,
-        role: "member",
+        role: "applicant",
         department: department.trim(),
         year: year.trim(),
         course: course.trim(),
@@ -101,20 +101,10 @@ router.post("/signup", async (req: Request, res: Response) => {
         avatarUrl: avatarUrl ?? null,
         collegeEmail: collegeEmail?.toLowerCase().trim() || null,
       },
-      select: profileFields,
+      select: { id: true },
     });
 
-    // Issue tokens
-    const payload = { userId: user.id, email: user.email, sessionVersion: 0 };
-    const accessToken = generateAccessToken(payload);
-    const refreshToken = generateRefreshToken(payload);
-
-    setRefreshCookie(res, refreshToken);
-
-    res.status(201).json({
-      accessToken,
-      user,
-    });
+    res.status(202).json({ status: "pending" });
   } catch (err) {
     console.error("Signup error:", err);
     res.status(500).json({ error: "Internal server error." });
@@ -153,6 +143,10 @@ router.post("/signin", async (req: Request, res: Response) => {
       return;
     }
 
+    if (!canSignIn(user.role)) {
+      res.status(403).json({ error: "Your account is awaiting admin approval. Please sign in after approval." });
+      return;
+    }
     if (adminOnly && user.role !== "admin") {
       res.status(403).json({error:"This account does not have admin access."});
       return;
@@ -182,9 +176,9 @@ router.post("/refresh", async (req: Request, res: Response) => {
     // Verify user still exists
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, email: true, sessionVersion: true },
+      select: { id: true, email: true, sessionVersion: true, role: true },
     });
-    if (!user || user.sessionVersion !== (payload.sessionVersion ?? 0)) {
+    if (!user || !canSignIn(user.role) || user.sessionVersion !== (payload.sessionVersion ?? 0)) {
       res.clearCookie(REFRESH_COOKIE, { path: "/" });
       res.status(401).json({ error: "Session ended. Please sign in again." });
       return;
@@ -265,7 +259,7 @@ router.post("/create-member", requireAuth, requireAdmin, async (req: Request, re
         email: email.toLowerCase().trim(),
         name: name.trim(),
         passwordHash,
-        role: role === "admin" ? "admin" : "member",
+        role: role === "admin" ? "admin" : "applicant",
         ...(department && { department: department.trim() }),
         ...(year && { year: year.trim() }),
         ...(collegeEmail && { collegeEmail: collegeEmail.toLowerCase().trim() }),
@@ -277,6 +271,10 @@ router.post("/create-member", requireAuth, requireAdmin, async (req: Request, re
       },
     });
 
+    if (user.role === "applicant") {
+      res.status(202).json({ status: "pending", user });
+      return;
+    }
     res.status(201).json({ message: "User created successfully.", user });
   } catch (err) {
     console.error("Create member error:", err);

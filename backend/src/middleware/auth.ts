@@ -1,12 +1,13 @@
 import type { Request, Response, NextFunction } from "express";
 import { verifyAccessToken, type TokenPayload } from "../lib/tokens";
 import { prisma } from "../db";
+import { canSignIn } from "../lib/club";
 
 // Extend Express Request to include user
 declare global {
   namespace Express {
     interface Request {
-      user?: TokenPayload;
+      user?: TokenPayload & { role: string };
     }
   }
 }
@@ -39,13 +40,13 @@ export async function requireAuth(
   }
   const account = await prisma.user.findUnique({
     where: { id: payload.userId },
-    select: { sessionVersion: true },
+    select: { sessionVersion: true, role: true },
   });
   // Tokens issued before the migration belong to the initial version.
-  if (!account || account.sessionVersion !== (payload.sessionVersion ?? 0)) {
+  if (!account || !canSignIn(account.role) || account.sessionVersion !== (payload.sessionVersion ?? 0)) {
     res.status(401).json({ error: "Session ended. Please sign in again." });
     return;
   }
-  req.user = payload;
+  req.user = { ...payload, role: account.role };
   next();
 }

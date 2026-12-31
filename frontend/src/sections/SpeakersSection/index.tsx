@@ -81,7 +81,7 @@ export const SpeakersSection = () => {
               <SpeakerCard
                 category="MUN Co Ordinator"
                 imageUrl="/assets/homepage/mun-coordinator.png"
-                speakerName="Aishee Majumder"
+                speakerName="Ms. Aishee Majumdar"
                 description={
                   <>
                     Aims to make MUNs appear non-intimidating for beginners, provide quality training and geopolitics sessions and also believes she has an amazing music taste.

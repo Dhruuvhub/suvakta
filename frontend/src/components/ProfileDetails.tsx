@@ -6,11 +6,11 @@ import "./profile-review.css";
 
 export const counts = {
   munsAttended: "MUNs attended",
-  munsWon: "MUNs won",
+  munsWon: "Executive Board Experience",
   bestDelegate: "Best Delegate",
   highCommendation: "High Commendation",
   specialMention: "Special Mention",
-  honourableMention: "Honourable Mention",
+  honourableMention: "Honourable / Verbal Mention",
 };
 export const fields = {
   name: "Full name",
@@ -53,7 +53,7 @@ type Decision = {
 export type RequestDetails = Decision & { changes: Change };
 export type RecordData = {
   profile: Profile;
-  pending: RequestDetails | null;
+  pending: RequestDetails[];
   history: Decision[];
 };
 

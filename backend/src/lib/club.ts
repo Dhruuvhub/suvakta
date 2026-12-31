@@ -41,7 +41,12 @@ export function validPhoto(value: unknown) {
   );
 }
 
-// Signup and admin-created members have credentials. Exclude passwordless imports.
+// Applicants receive the member role only when an admin accepts their signup.
+export function canSignIn(role: string) {
+  return role === "member" || role === "admin";
+}
+
+// Exclude applicants and passwordless imports from all member lists.
 export const registeredMember = {
   role: "member",
   passwordHash: { not: null },

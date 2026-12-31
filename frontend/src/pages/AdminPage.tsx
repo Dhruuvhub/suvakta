@@ -30,7 +30,15 @@ type Member = {
 };
 type Recorded = Result & { userId: string };
 type EventRow = EventInfo & { attendance: Recorded[] };
-type Roster = { today: string; members: Member[]; events: EventRow[] };
+type Applicant = Pick<Member, "id" | "name" | "email" | "department" | "year"> & {
+  collegeEmail: string | null;
+  course: string | null;
+  academicDepartment: string | null;
+  batch: string | null;
+  joinedOn: string | null;
+  createdAt: string;
+};
+type Roster = { today: string; members: Member[]; events: EventRow[]; applicants: Applicant[] };
 const base = "/api/club/admin";
 export function AdminPage() {
   const { user } = useAuth();
@@ -44,7 +52,8 @@ export function AdminPage() {
 function AdminConsole() {
   const { data, status, refresh } = useClubData<Roster>(base, 30000);
   const photos = useMemberPhotos(data?.members);
-  const [tab, setTab] = useState<"members" | "profiles" | "resets">("members");
+  const [tab, setTab] = useState<"members" | "profiles" | "resets" | "accounts">("members");
+  const accountsOnly = tab === "accounts";
   const requestsOnly = tab === "profiles";
   const resetsOnly = tab === "resets";
   const resetCount =
@@ -55,7 +64,8 @@ function AdminConsole() {
     refresh();
   }
   const pendingCount =
-    data?.members.filter((m) => m.profileRequests.length).length ?? 0;
+    data?.members.reduce((total, m) => total + m.profileRequests.length, 0) ??
+    0;
   const [selection, select] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
@@ -132,7 +142,7 @@ function AdminConsole() {
         <div>
           <small>Admin</small>
           <h1>
-            {resetsOnly
+            {accountsOnly ? "New accounts" : resetsOnly
               ? "Password resets"
               : requestsOnly
                 ? "Profile requests"
@@ -164,6 +174,17 @@ function AdminConsole() {
           Calendar &amp; members
         </button>
         <button
+          aria-pressed={accountsOnly}
+          onClick={() => {
+            setTab("accounts");
+            showNotice("");
+            setSearch("");
+            refresh();
+          }}
+        >
+          New accounts ({data?.applicants?.length ?? 0})
+        </button>
+        <button
           aria-pressed={requestsOnly}
           onClick={() => {
             setTab("profiles");
@@ -192,7 +213,17 @@ function AdminConsole() {
         </p>
       )}
       {status}
-      {data && (
+      {data && accountsOnly && (
+        <section className="club-panel">
+          <h2>Membership requests</h2>
+          <p>Check each applicant’s details before granting access to Suvakta.</p>
+          {!data.applicants.length && <p className="club-empty">No signups awaiting approval.</p>}
+          {data.applicants.map(applicant => (
+            <AccountReview key={applicant.id} applicant={applicant} done={finishAccess} />
+          ))}
+        </section>
+      )}
+      {data && !accountsOnly && (
         <>
           {tab === "members" && (
             <section className="club-panel">
@@ -356,7 +387,9 @@ function AdminConsole() {
                       </p>
                       <Link className="club-link" to={"/admin/members/" + m.id}>
                         {m.profileRequests.length
-                          ? "Review request →"
+                          ? m.profileRequests.length === 1
+                            ? "Review request →"
+                            : `Review ${m.profileRequests.length} requests →`
                           : "Edit member →"}
                       </Link>
                       {!requestsOnly && (
@@ -365,7 +398,9 @@ function AdminConsole() {
                     </div>
                     {requestsOnly && (
                       <p>
-                        Requested {displayDate(m.profileRequests[0].createdAt)}
+                        {m.profileRequests.length > 1
+                          ? `${m.profileRequests.length} pending · Latest ${displayDate(m.profileRequests[0].createdAt)}`
+                          : `Requested ${displayDate(m.profileRequests[0].createdAt)}`}
                       </p>
                     )}
                     {!requestsOnly && current && !upcoming && (
@@ -386,6 +421,52 @@ function AdminConsole() {
     </Portal>
   );
 }
+function AccountReview({ applicant, done }: {
+  applicant: Applicant;
+  done: (message: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function decide(decision: "approve" | "decline") {
+    if (busy) return;
+    if (decision === "decline" && !window.confirm(
+      "Decline " + applicant.email + "? This removes the pending signup. They can apply again.",
+    )) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.put(base + "/applicants/" + applicant.id, { decision });
+      done(decision === "approve"
+        ? applicant.email + " can now sign in."
+        : "Signup declined for " + applicant.email + ".");
+    } catch (err) {
+      setBusy(false);
+      setError((err as Error).message);
+    }
+  }
+  return (
+    <article className="access-request">
+      <div className="club-row">
+        <h3>{applicant.name || applicant.email}</h3>
+        <span className="club-tag">Applied {displayDate(applicant.createdAt)}</span>
+      </div>
+      <dl className="club-grid">
+        <div><dt>Sign-in email</dt><dd>{applicant.email}</dd></div>
+        <div><dt>College email</dt><dd>{applicant.collegeEmail || "Not provided"}</dd></div>
+        <div><dt>Course and department</dt><dd>{[applicant.course, applicant.academicDepartment].filter(Boolean).join(" · ") || "—"}</dd></div>
+        <div><dt>Year and batch</dt><dd>{[applicant.year, applicant.batch].filter(Boolean).join(" · ") || "—"}</dd></div>
+        <div><dt>Position</dt><dd>{applicant.department || "—"}</dd></div>
+        <div><dt>Joined Suvakta</dt><dd>{applicant.joinedOn ? displayDate(applicant.joinedOn) : "—"}</dd></div>
+      </dl>
+      <div className="club-actions">
+        <button className="club-primary" disabled={busy} onClick={() => decide("approve")}>Approve account</button>
+        <button className="club-link club-delete" disabled={busy} onClick={() => decide("decline")}>Decline</button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+    </article>
+  );
+}
+
 function Mark({
   eventId,
   member,

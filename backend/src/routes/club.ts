@@ -61,7 +61,7 @@ router.get("/dashboard", async (req, res) => {
 
 router.use("/admin", requireAdmin);
 router.get("/admin", async (_req, res) => {
-  const [members, events] = await Promise.all([
+  const [members, events, applicants] = await Promise.all([
     prisma.user.findMany({
       where: registeredMember,
       orderBy: { name: "asc" },
@@ -72,6 +72,7 @@ router.get("/admin", async (_req, res) => {
         updatedAt: true,
         profileRequests: {
           where: { status: "requested" },
+          orderBy: { createdAt: "desc" },
           select: { id: true, createdAt: true },
         },
         passwordResets: {
@@ -92,10 +93,35 @@ router.get("/admin", async (_req, res) => {
       orderBy: { date: "desc" },
       include: { attendance: true },
     }),
+    prisma.user.findMany({
+      where: { role: "applicant" },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true, name: true, email: true, collegeEmail: true,
+        course: true, year: true, department: true, academicDepartment: true,
+        batch: true, joinedOn: true, createdAt: true,
+      },
+    }),
   ]);
   res
     .set("Cache-Control", "private, no-store")
-    .json({ today: today(), members, events });
+    .json({ today: today(), members, events, applicants });
+});
+
+router.put("/admin/applicants/:id", async (req, res) => {
+  const decision = req.body?.decision;
+  if (decision !== "approve" && decision !== "decline") {
+    return void res.status(400).json({ error: "Choose approve or decline." });
+  }
+  // Check the role in the write itself. A stale decision cannot remove a member.
+  const where = { id: req.params.id, role: "applicant" };
+  const result = decision === "approve"
+    ? await prisma.user.updateMany({ where, data: { role: "member" } })
+    : await prisma.user.deleteMany({ where });
+  if (!result.count) {
+    return void res.status(409).json({ error: "This signup has already been reviewed." });
+  }
+  res.json({ status: decision === "approve" ? "approved" : "declined" });
 });
 
 router.delete("/admin/members/:id", async (req, res) => {

@@ -63,12 +63,29 @@ the Supabase SQL editor before deploying the portal.
    details, career totals, conference records and profile change requests.
 3. [`member-access.sql`](backend/prisma/member-access.sql) adds password reset
    requests and session versioning.
+4. [`resources.sql`](backend/prisma/resources.sql) adds private PDF storage and
+   review decisions for the signed-in library at `/resources`. Apply it once.
+5. [`allow-multiple-profile-requests.sql`](backend/prisma/allow-multiple-profile-requests.sql)
+   lets a member submit more than one profile change for review.
+
+Both members and admins can submit PDFs up to 4 MB. All submissions start
+pending. Admins can read and review them in **Resources → Review queue**.
+Only approval publishes a PDF to the library. The uploader can check the
+status and any rejection reason under **My uploads**. Files are stored as
+PostgreSQL bytes. Deleting an account also removes its uploads.
+
+The reader and admin preview use the same authenticated page endpoint. PDFium
+renders one page at a time on the server. Sharp adds a viewer-specific code
+and returns a WebP image with private, no-store caching. The original PDF stays
+on the server. Readers can still capture images or screenshots. This image-only
+view also limits text selection, search and screen-reader access.
 
 These migrations enable row-level security on the new tables. Express uses
 the server database role. Regenerate the local client with
 `npm run db:generate --prefix backend` and restart the API.
 
-Self-registration at `/signup` creates member accounts. College email is
+Self-registration at `/signup` creates a pending application. An admin must
+approve it under **Admin → New accounts** before the member can sign in. College email is
 optional and separate from the sign-in email. The society designation
 does not grant admin access.
 Use an existing admin account to sign in at `/admin`. If there is no admin,
@@ -100,10 +117,9 @@ and linked member records. Club events and other accounts remain.
 ### Member profiles
 
 The roster, leaderboard and signed-in homepage use member accounts with
-sign-in credentials. Registration and admin account creation populate these
-lists directly. There is no demo seed step.
+sign-in credentials. Applicants appear on these lists after approval.
 
-Members can submit one profile change request at a time in `/profile`.
+Members can submit multiple profile change requests in `/profile`.
 The profile and dashboard show decisions for seven days after review.
 Pending requests stay visible until reviewed. Older decisions remain in the database.
 The approved record stays visible while the request is pending. Admins

@@ -44,6 +44,27 @@ model User {
   reviews         ProfileRequest[] @relation("Reviewer")
   passwordResets  PasswordReset[] @relation("ResetMember")
   resetReviews    PasswordReset[] @relation("ResetReviewer")
+  resources       Resource[]      @relation("ResourceUploader")
+  resourceReviews Resource[]      @relation("ResourceReviewer")
+}
+
+model Resource {
+  id         String    @id @default(cuid())
+  title      String    @db.VarChar(120)
+  category   String    @db.VarChar(40)
+  size       Int
+  pdf        Bytes
+  uploaderId String
+  uploader   User      @relation("ResourceUploader", fields: [uploaderId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  status     String    @default("pending")
+  reviewerId String?
+  reviewer   User?     @relation("ResourceReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewedAt DateTime?
+  reason     String?   @db.VarChar(500)
+
+  @@index([status, createdAt])
+  @@index([uploaderId, createdAt])
 }
 
 model PasswordReset {

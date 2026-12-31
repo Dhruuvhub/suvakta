@@ -49,11 +49,13 @@ export function LoginPage() {
                 admin,
               );
               navigate(
-                user.role === "admin"
-                  ? "/admin"
-                  : from === "/profile" || from === "/leaderboard"
-                    ? from
-                    : "/dashboard",
+                from === "/resources"
+                  ? from
+                  : user.role === "admin"
+                    ? "/admin"
+                    : from === "/profile" || from === "/leaderboard"
+                      ? from
+                      : "/dashboard",
                 { replace: true },
               );
             } catch (err) {

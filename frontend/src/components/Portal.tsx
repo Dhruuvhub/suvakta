@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, LogOut, Settings, Trophy, UserRound } from "lucide-react";
+import { BookOpen, LayoutDashboard, LogOut, Settings, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { PhotoButton } from "./ProfilePhoto";
@@ -139,6 +139,7 @@ export function Portal({
                     <NavLink to="/dashboard"><LayoutDashboard aria-hidden />Dashboard</NavLink>
                   )}
                   <NavLink to="/leaderboard"><Trophy aria-hidden />Leaderboard</NavLink>
+                  <NavLink to="/resources"><BookOpen aria-hidden />Resources</NavLink>
                   <NavLink to="/profile"><UserRound aria-hidden />My profile</NavLink>
                 </div>
                 {user?.avatarUrl && (

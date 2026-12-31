@@ -246,8 +246,9 @@ router.get(["/me", "/admin/:id"], async (req, res) => {
     404,
   );
   const [pending, history] = await Promise.all([
-    prisma.profileRequest.findFirst({
+    prisma.profileRequest.findMany({
       where: { userId: id, status: "requested" },
+      orderBy: { createdAt: "desc" },
       select: { ...summary, changes: true },
     }),
     prisma.profileRequest.findMany({
@@ -310,11 +311,6 @@ router.post(["/me", "/admin/:id"], async (req, res) => {
       if (!Object.keys(patch).length)
         return { status: "saved", updatedAt: saved.updatedAt };
     }
-    const pending = await tx.profileRequest.findFirst({
-      where: { userId: id, status: "requested" },
-      select: { id: true },
-    });
-    check(!pending, "You already have a request awaiting review.", 409);
     return tx.profileRequest.create({
       data: { userId: id, changes: patch, original: before },
       select: summary,
@@ -390,7 +386,7 @@ router.use(
       return void res.status(err.status).json({ error: err.message });
     if (err.code === "P2002")
       return void res.status(409).json({
-        error: "The college email or pending request already exists.",
+        error: "This college email is already in use.",
       });
     next(err);
   },

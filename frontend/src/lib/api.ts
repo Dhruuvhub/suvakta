@@ -19,6 +19,7 @@ export function clearStoredToken(): void {
 
 type FetchOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
+  responseType?: "page";
 };
 
 let refreshInFlight:
@@ -60,7 +61,8 @@ async function request<T = unknown>(
   url: string,
   options: FetchOptions = {},
 ): Promise<T> {
-  const { body, headers: customHeaders, ...rest } = options;
+  const { body, headers: customHeaders, responseType, ...rest } = options;
+  const payload = body instanceof Blob ? body : body ? JSON.stringify(body) : undefined;
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -76,7 +78,7 @@ async function request<T = unknown>(
     ...rest,
     headers,
     credentials: "include",
-    body: body ? JSON.stringify(body) : undefined,
+    body: payload,
   });
 
   // If 401, try refreshing the token once
@@ -88,9 +90,17 @@ async function request<T = unknown>(
         ...rest,
         headers,
         credentials: "include",
-        body: body ? JSON.stringify(body) : undefined,
+        body: payload,
       });
     }
+  }
+
+  if (res.ok && responseType === "page") {
+    const count = Number(res.headers.get("X-Page-Count"));
+    if (res.headers.get("Content-Type") !== "image/webp" || !Number.isInteger(count) || count < 1) {
+      throw new ApiError("This page is unavailable.", res.status);
+    }
+    return { image: await res.blob(), count } as T;
   }
 
   let data: any;

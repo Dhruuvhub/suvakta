@@ -26,7 +26,7 @@ export const NavLinks = () => {
           to === LEADERBOARD_PATH && !isAuthenticated ? LOGIN_PATH : to;
 
         return (
-          <li key={to}>
+          <li key={label}>
             <Link
               to={href}
               className={`${linkClass} text-[15.3846px] md:text-[14.2222px]`}

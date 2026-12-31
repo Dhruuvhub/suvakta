@@ -32,7 +32,7 @@ export function DashboardPage() {
   const { user: account } = useAuth();
   const { data: record, status: profileStatus } = useProfileRecord();
   const user = record?.profile ?? account;
-  const latest = record?.pending ?? record?.history[0];
+  const latest = record?.pending[0] ?? record?.history[0];
   const { data, status } = useClubData<Dashboard>("/api/club/dashboard", 20000);
   if (user?.role === "admin") return <Navigate to="/admin" replace />;
   const history =
