@@ -93,9 +93,11 @@ export function LeaderboardPage() {
                 />
                 <div className="club-grow">
                   <h3>
-                    <PublicMemberButton id={row.id} className="member-trigger">
-                      {row.name || "Member"}
-                    </PublicMemberButton>{" "}
+                    {isPodium(row) ? (row.name || "Member") : (
+                      <PublicMemberButton id={row.id} className="member-trigger">
+                        {row.name || "Member"}
+                      </PublicMemberButton>
+                    )}{" "}
                     {user?.id === row.id && (
                       <span className="club-good">You</span>
                     )}

@@ -200,6 +200,21 @@ button.podium-photo {
   grid-template-columns: 1.2fr .78fr 1.15fr;
 }
 
+.podium-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  margin-top: 5cqw;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
+  border-radius: 24px;
+  background: #ffffff30;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.podium-profile:hover { background: #ffffff60; }
 .podium-numbers div {
   display: flex;
   flex-direction: column-reverse;
@@ -242,6 +257,7 @@ button.podium-photo {
   .podium-identity { align-self: end; }
   .podium-numbers { align-self: start; margin-top: 16px; padding-top: 14px; }
   .podium-numbers dt { font-size: 12px; }
+  .podium-profile { grid-column: 2; margin-top: 12px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

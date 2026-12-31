@@ -1,0 +1,981 @@
+.sv-about {
+  --paper: #dfdfdd;
+  --ink: #191919;
+  --gutter: clamp(20px, 2.85vw, 68px);
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 clamp(16px, 1.68vw, 24px)/1.25 "DM Sans",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.012em;
+}
+.sv-about :is(h1, h2, h3, p, dl, dt, dd) {
+  margin: 0;
+}
+.sv-about h2 {
+  font-size: 6.25vw;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.94;
+}
+.sv-about a,
+.sv-about button {
+  color: inherit;
+  letter-spacing: inherit;
+}
+.sv-about :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.sv-about [data-dark] {
+  background: var(--ink);
+  color: white;
+}
+.sa-controls {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  right: var(--gutter);
+  display: flex;
+  gap: 1.8vw;
+  z-index: 50;
+  font-size: clamp(15px, 1.57vw, 24px);
+  font-weight: 750;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.sa-controls > a,
+.sa-controls button,
+.sa-controls nav a,
+.sa-footer div a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.8em;
+  height: 2em;
+}
+.sa-controls > a {
+  color: white;
+  background: var(--ink);
+  width: 26vw;
+}
+.sa-controls button {
+  background: #efefed;
+  gap: 0.3em;
+  text-transform: uppercase;
+}
+.sa-controls.sa-invert > a {
+  background: #fff;
+  color: var(--ink);
+}
+.sa-controls.sa-invert button {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #fff;
+}
+.sa-controls nav {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  width: min(100%, 400px);
+  background: var(--ink);
+  color: white;
+  border: 1px solid #eee;
+}
+.sa-controls nav a {
+  height: 3em;
+  border-bottom: 1px solid #555;
+}
+.sa-controls nav a:hover,
+.sa-controls nav a:focus-visible {
+  background: white;
+  color: var(--ink);
+  outline-offset: -4px;
+}
+.sa-controls button:hover,
+.sa-controls > a:hover,
+.sa-footer div a:hover {
+  background: #b42111;
+  color: #fff;
+}
+
+/* The centre line remains fixed while the two cut faces pull apart. */
+.sa-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 380px;
+  isolation: isolate;
+  overflow: hidden;
+  --cap: min(13.65vw, 21svh);
+  --band: max(90px, calc(64svh - var(--cap)));
+  --split: 0;
+  --aperture: 0;
+  --unfold: 1;
+  --offset: calc((var(--band) * 0.5 + min(2.45svh, 2vw)) * var(--split) * var(--unfold));
+}
+.sa-logo,
+.sa-crumbs,
+.sa-hero > .sa-mark {
+  position: absolute;
+  left: var(--gutter);
+}
+.sa-logo {
+  top: 2.8svh;
+  font-size: clamp(22px, 2.5vw, 44px);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.04em !important;
+}
+.sa-crumbs {
+  top: 11.1%;
+  font-size: clamp(13px, 1.4vw, 20px);
+  display: flex;
+  gap: 6px;
+  line-height: 1.12;
+  font-weight: 650;
+}
+.sa-crumbs > * {
+  border: 1px solid;
+  padding: 0.06em 0.42em;
+}
+.sa-crumbs a {
+  color: #595959;
+  font-weight: 500;
+}
+.sa-crumbs a:hover {
+  color: black;
+}
+.sa-title,
+.sa-band,
+.sa-hairline {
+  position: absolute;
+  top: 51%;
+  left: var(--gutter);
+  right: var(--gutter);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.sa-title,
+.sa-title svg {
+  height: var(--cap);
+}
+.sa-title svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+}
+.sa-top {
+  transform: translateY(calc(-1 * var(--offset)));
+}
+.sa-bottom {
+  transform: translateY(var(--offset));
+}
+.sa-extension {
+  opacity: clamp(0, calc((var(--split) * var(--unfold) - 0.19) * 5), 1);
+}
+.sa-band {
+  height: var(--band);
+  background: black;
+  clip-path: inset(calc(50% - 50% * var(--aperture) * var(--unfold)) 0);
+}
+.sa-hairline {
+  height: calc(1px + 5px * var(--split));
+  background: var(--ink);
+  opacity: calc(1 - var(--aperture));
+}
+.sa-brand {
+  position: absolute;
+  bottom: 3.6svh;
+  right: var(--gutter);
+  width: min(21vw, 27svh);
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: grayscale(1);
+}
+.sa-mark {
+  display: block;
+  width: clamp(32px, 4vw, 70px);
+  animation: sa-turn 14s linear infinite;
+  animation-play-state: paused;
+}
+.sa-hero > .sa-mark {
+  bottom: 3.8svh;
+  max-width: 6.5svh;
+}
+.sa-eye {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes sa-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sa-history {
+  padding: 11vw var(--gutter) 12vw;
+}
+.sa-history h2 {
+  font-size: 11.7vw;
+  line-height: 1;
+}
+.sa-milestones {
+  display: grid;
+  grid-template-columns: repeat(2, 34vw);
+  gap: 6.8vw;
+  margin-top: 6.1vw;
+}
+.sa-milestones article {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+}
+@media (min-width: 1200px) {
+  .sa-history {
+    display: grid;
+    grid-template-columns: 37% 63%;
+    padding-block: 10vw;
+  }
+  .sa-history h2 {
+    font-size: 9.2vw;
+  }
+  .sa-milestones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+    gap: 5vw;
+  }
+  .sa-milestones .sa-label {
+    font-size: 8.5vw;
+  }
+  .sa-milestones p {
+    font-size: clamp(17px, 1.4vw, 24px);
+  }
+}
+.sa-label {
+  background: #fafafa;
+  color: var(--ink);
+  font-size: 9.65vw;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  padding: 0 0.1em 0 0.01em;
+  font-weight: 730;
+}
+.sa-milestones h3 {
+  margin: 4vw 0 1.3vw;
+  font-weight: 500;
+  font-size: 2.35vw;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.sa-milestones p {
+  margin-bottom: 5vw;
+}
+.sa-film {
+  width: 22.5vw;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  margin-top: auto;
+}
+.sa-film img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.18);
+  animation: sa-pan 8s ease-in-out infinite alternate paused;
+}
+.sa-visible,
+.sa-visible img {
+  animation-play-state: running;
+}
+@keyframes sa-pan {
+  from {
+    transform: scale(1.05);
+    object-position: 32% center;
+  }
+  to {
+    transform: scale(1.23);
+    object-position: 66% center;
+  }
+}
+
+.sa-identity,
+.sa-figures {
+  padding: 11vw var(--gutter) 0;
+  text-align: center;
+}
+.sa-identity h2 {
+  font-size: 9.8vw;
+  line-height: 1.04;
+}
+.sa-identity h2 > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.65vw;
+}
+.sa-tags {
+  display: flex;
+  flex-wrap: wrap;
+  width: 16vw;
+  font-size: 1.35vw;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  gap: 0.4vw;
+  text-transform: uppercase;
+}
+.sa-tags span {
+  border: 1px solid;
+  padding: 0.25em 0.35em;
+}
+.sa-eye-detail {
+  width: 20.5vw;
+  height: 10.1vw;
+}
+.sa-identity p {
+  margin: 4.8vw auto 3.2vw;
+  width: min(43vw, 670px);
+  text-align: justify;
+  font-size: clamp(17px, 1.8vw, 26px);
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+}
+.sa-identity .sa-mark {
+  margin: auto;
+}
+.sa-figures {
+  padding-bottom: 11vw;
+}
+.sa-figures p {
+  margin: 2.5vw auto;
+  max-width: 60vw;
+}
+.sa-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 15.5vw;
+  --rule: 1;
+}
+.sa-row:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: #858584;
+  transform-origin: left;
+  transform: scaleX(var(--rule));
+}
+.sa-row dt {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding-left: 68%;
+  font-weight: 550;
+  line-height: 1.12;
+}
+.sa-row dt span {
+  position: absolute;
+  left: 0;
+  font-size: 3.15vw;
+  font-weight: 450;
+  letter-spacing: -0.04em;
+}
+.sa-row dd {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11.45vw;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.sa-process {
+  height: calc(100svh + max(245svh, 150vw));
+  position: relative;
+}
+.sa-pin {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.sa-orb {
+  position: absolute;
+  width: min(80vw, 110svh);
+  aspect-ratio: 1;
+  opacity: 0.13;
+  z-index: -1;
+}
+.sa-orb:after,
+.sa-orb:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ddd 0 22%, transparent 28%) 50% 50% /
+    clamp(10px, 1.45vw, 28px) clamp(10px, 1.45vw, 28px);
+  mask-image: radial-gradient(ellipse 43% 40% at 38% 35%, black, transparent 98%);
+  transform: rotate(24deg) scaleY(0.88);
+}
+.sa-orb:after {
+  transform: rotate(192deg) scaleY(0.85);
+}
+.sa-pin h2 {
+  font-size: min(9.3vw, 16svh);
+  text-align: center;
+  line-height: 0.97;
+  position: relative;
+  top: 5%;
+}
+.sa-stage {
+  display: block;
+  height: 1em;
+}
+.sa-serif {
+  font-family: "Times New Roman", serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.055em;
+}
+.sa-card {
+  position: absolute;
+  top: 0;
+  left: 10.5%;
+  width: 37.75%;
+  min-height: min(36vw, 74svh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  color: var(--ink);
+  background: #fdfdfb;
+  padding: 3vw;
+  z-index: 1;
+}
+.sa-card:nth-of-type(2) {
+  left: 31.125%;
+}
+.sa-card:nth-of-type(3) {
+  left: 51.75%;
+}
+.sa-card h3 {
+  font-size: clamp(21px, 2.45vw, 42px);
+  line-height: 1.07;
+  letter-spacing: -0.02em;
+  font-weight: 550;
+}
+.sa-card ul {
+  list-style: disc;
+  padding-left: 1.05em;
+  font-size: clamp(15px, 1.57vw, 24px);
+  line-height: 1.35;
+}
+
+.sa-highlights {
+  padding: 14vw var(--gutter);
+  min-height: 90svh;
+  display: grid;
+  grid-template-columns: 34% 66%;
+}
+.sa-intro {
+  display: flex;
+  flex-direction: column;
+  padding-right: 2vw;
+  align-items: start;
+}
+.sa-intro h2 {
+  font-size: 6vw;
+}
+.sa-intro p {
+  margin: 3vw 0 5vw;
+  max-width: 16em;
+  font-size: clamp(18px, 2vw, 32px);
+  line-height: 1.17;
+}
+.sa-arrows {
+  display: flex;
+  gap: 3.5vw;
+  margin-top: auto;
+}
+.sa-arrows button {
+  padding: 4px;
+}
+.sa-arrows button:hover svg {
+  fill: currentColor;
+}
+.sa-tabs {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 4vw, 90px);
+  border-bottom: 1px solid #aaa;
+}
+.sa-tabs button {
+  position: relative;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.65em 0 1em;
+  line-height: 1;
+  font-size: 1.8vw;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.sa-tabs button[aria-selected="true"]:after {
+  position: absolute;
+  content: "";
+  height: 4px;
+  background: currentColor;
+  inset: auto 0 -1px;
+}
+.sa-tabs sup {
+  position: absolute;
+  top: 0.1em;
+  right: -1em;
+  font:
+    700 0.62em/1.5 "DM Sans",
+    sans-serif;
+  min-width: 1.5em;
+  border-radius: 50%;
+  background: #b72011;
+  color: white;
+}
+.sa-rail {
+  display: flex;
+  gap: 4vw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-top: 10vw;
+  padding-bottom: 1em;
+  animation: sa-in 0.45s ease-out;
+}
+.sa-rail article {
+  flex: 0 0 calc(50% - 2vw);
+  scroll-snap-align: start;
+}
+.sa-rail article:last-child {
+  margin-right: calc(50% + 2vw);
+}
+.sa-rail strong {
+  display: block;
+  border-bottom: 1px solid #aaa;
+  padding-bottom: 1vw;
+  font-size: clamp(22px, 2.8vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.sa-rail h3 {
+  margin: 1.4vw 0 1vw;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(18px, 2.25vw, 38px);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+.sa-rail p {
+  font-size: clamp(15px, 1.55vw, 24px);
+  letter-spacing: -0.02em;
+  max-width: 30ch;
+}
+@keyframes sa-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.sa-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: max(38vw, 54svh);
+  padding: 4vw var(--gutter);
+}
+.sa-panel canvas,
+.sa-panel:before,
+.sa-tiles {
+  position: absolute;
+  inset: 0;
+}
+.sa-panel canvas {
+  z-index: -3;
+  filter: grayscale(1) contrast(0.62) brightness(0.87) blur(2px);
+}
+.sa-panel:before {
+  content: "";
+  z-index: -2;
+  background: radial-gradient(ellipse, #0000 15%, #0008 78%) 0 0/1.05vw 1.05vw;
+}
+.sa-tiles {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  z-index: -1;
+}
+.sa-tiles span {
+  background: var(--ink);
+}
+.sa-panel nav {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  position: relative;
+  z-index: 1;
+}
+.sa-panel a {
+  background: var(--ink);
+  font-size: 4.2vw;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 0.94;
+}
+.sa-panel a:hover {
+  text-decoration: underline;
+}
+.sa-panel .sa-mark {
+  width: min(33vw, 78%);
+  position: absolute;
+  right: 4vw;
+  top: 50%;
+  translate: 0 -50%;
+  animation-duration: 32s;
+}
+.sa-footer {
+  display: grid;
+  grid-template-columns: 40% 46%;
+  justify-content: space-between;
+  padding: 4vw var(--gutter);
+  row-gap: 4vw;
+  min-height: 40svh;
+}
+.sa-footer div a {
+  margin-top: 3vw;
+  border: 1px solid;
+  min-height: 44px;
+  text-transform: uppercase;
+  font-size: 0.94em;
+  font-weight: 700;
+}
+.sa-footer nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-content: start;
+  gap: 1.5vw;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.95em;
+}
+.sa-footer nav a:hover {
+  text-decoration: underline;
+}
+.sa-footer small {
+  text-transform: uppercase;
+  color: #505050;
+}
+
+@media (max-width: 740px) {
+  .sa-controls {
+    gap: 8px;
+    top: max(12px, env(safe-area-inset-top));
+    font-size: 13px;
+  }
+  .sa-controls > a,
+  .sa-controls button {
+    height: 42px;
+    padding: 0 10px;
+  }
+  .sa-controls > a {
+    width: clamp(130px, 36vw, 185px);
+  }
+  .sa-controls svg {
+    width: 16px;
+  }
+  .sa-controls nav a {
+    height: 46px;
+  }
+  .sa-logo {
+    top: 22px;
+    font-size: 21px;
+  }
+  .sa-hero {
+    --cap: 15vw;
+    --band: min(49svh, calc(63svh - var(--cap)));
+  }
+  .sa-crumbs {
+    top: 12%;
+    font-size: 14px;
+  }
+  .sa-brand {
+    width: min(38vw, 30svh);
+    bottom: 5svh;
+  }
+  .sa-history {
+    padding-block: 80px;
+  }
+  .sa-history h2 {
+    font-size: 18vw;
+  }
+  .sa-milestones {
+    grid-template-columns: 1fr;
+    gap: 60px;
+    margin-top: 50px;
+  }
+  .sa-label {
+    font-size: 16vw;
+  }
+  .sa-milestones h3 {
+    font-size: 25px;
+    margin: 22px 0 10px;
+  }
+  .sa-milestones p {
+    margin-bottom: 24px;
+    max-width: 36ch;
+  }
+  .sa-film {
+    width: min(68vw, 300px);
+  }
+  .sa-identity,
+  .sa-figures {
+    padding-top: 86px;
+  }
+  .sa-identity h2 {
+    font-size: 10.3vw;
+  }
+  .sa-tags {
+    width: 27vw;
+    gap: 2px;
+    font-size: clamp(9px, 2.5vw, 12px);
+  }
+  .sa-tags span {
+    padding: 2px;
+  }
+  .sa-identity p {
+    width: min(100%, 430px);
+    margin: 32px auto;
+  }
+  .sa-figures h2,
+  .sa-intro h2 {
+    font-size: 11vw;
+  }
+  .sa-figures p {
+    max-width: 36ch;
+    margin: 20px auto;
+  }
+  .sa-figures {
+    padding-bottom: 76px;
+  }
+  .sa-row {
+    min-height: 108px;
+  }
+  .sa-row dt {
+    font-size: 14px;
+    padding-left: 62%;
+  }
+  .sa-row dt span {
+    font-size: 18px;
+  }
+  .sa-row dd {
+    left: 36%;
+    font-size: 14vw;
+  }
+  .sa-process {
+    height: 390svh;
+  }
+  .sa-pin h2 {
+    font-size: 16vw;
+  }
+  .sa-orb {
+    width: 115vw;
+  }
+  .sa-pin .sa-card {
+    width: 80%;
+    left: 4%;
+    min-height: min(48svh, 410px);
+    padding: 24px;
+  }
+  .sa-pin .sa-card:nth-of-type(2) {
+    left: 10%;
+  }
+  .sa-pin .sa-card:nth-of-type(3) {
+    left: 16%;
+  }
+  .sa-card h3 {
+    font-size: clamp(22px, 6vw, 32px);
+  }
+  .sa-highlights {
+    display: block;
+    min-height: 0;
+    padding-block: 76px;
+    position: relative;
+  }
+  .sa-intro {
+    padding: 0;
+  }
+  .sa-intro p {
+    margin: 20px 0 36px;
+  }
+  .sa-arrows {
+    position: absolute;
+    right: var(--gutter);
+    top: 74px;
+    gap: 4px;
+  }
+  .sa-arrows button {
+    width: 44px;
+    height: 52px;
+  }
+  .sa-arrows svg {
+    height: 100%;
+    width: 100%;
+  }
+  .sa-tabs {
+    justify-content: space-between;
+    padding-right: 11px;
+    gap: 0;
+  }
+  .sa-tabs button {
+    font-size: clamp(12px, 3.5vw, 18px);
+    min-height: 46px;
+  }
+  .sa-rail {
+    gap: 7vw;
+    margin-top: 48px;
+    min-height: 215px;
+  }
+  .sa-rail article {
+    flex-basis: 100%;
+  }
+  .sa-rail article:last-child {
+    margin-right: 0;
+  }
+  .sa-rail strong {
+    padding-bottom: 12px;
+  }
+  .sa-rail h3 {
+    margin: 18px 0 12px;
+    font-size: 21px;
+  }
+  .sa-panel {
+    height: 56svh;
+    min-height: 390px;
+    padding-top: 40px;
+  }
+  .sa-panel a {
+    font-size: 8.7vw;
+    line-height: 1.12;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .sa-panel .sa-mark {
+    width: min(40vw, 22svh);
+    right: 9vw;
+    top: 72%;
+  }
+  .sa-panel:before {
+    background-size: 7px 7px;
+  }
+  .sa-footer {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    padding-block: 42px;
+  }
+  .sa-footer div a {
+    margin-top: 20px;
+  }
+  .sa-footer nav {
+    gap: 0 12px;
+  }
+  .sa-footer nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .sa-controls > a {
+    width: 114px;
+    font-size: 11px;
+    padding: 0 5px;
+    white-space: nowrap;
+  }
+  .sa-controls button {
+    padding: 0 6px;
+  }
+  .sa-logo {
+    font-size: 18px;
+    top: 24px;
+  }
+  .sa-tags {
+    width: 32vw;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sa-hero {
+    --cap: 21svh;
+    --band: 35svh;
+  }
+  .sa-logo,
+  .sa-controls {
+    top: 10px;
+  }
+  .sa-crumbs {
+    top: 18px;
+    left: calc(var(--gutter) + 96px);
+    font-size: 11px;
+  }
+  .sa-brand {
+    width: 22svh;
+  }
+  .sa-hero > .sa-mark {
+    width: 24px;
+    bottom: 3svh;
+  }
+  .sa-card {
+    gap: 24px;
+    padding: 16px;
+  }
+  .sa-card h3 {
+    font-size: 18px;
+  }
+  .sa-card ul {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-about * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sa-hero {
+    --split: 1;
+    --aperture: 1;
+  }
+  .sa-process {
+    height: auto;
+    padding: 80px var(--gutter);
+  }
+  .sa-pin {
+    position: static;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .sa-pin .sa-card {
+    position: static;
+    width: min(100%, 550px);
+    min-height: 0;
+  }
+  .sa-tiles {
+    display: none;
+  }
+}

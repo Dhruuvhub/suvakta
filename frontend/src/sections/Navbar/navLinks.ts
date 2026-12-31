@@ -1,5 +1,5 @@
 export const NAV_LINKS = [
-  { label: "About", to: "/#about-blue-card" },
+  { label: "About", to: "/about" },
   { label: "Speakers", to: "/#samanjasya" },
   { label: "Gallery", to: "/gallery" },
   { label: "Resources", to: "/resources" },

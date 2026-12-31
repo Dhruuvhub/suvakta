@@ -19,6 +19,8 @@ import { AdminPage } from "@/pages/AdminPage";
 import { ResourcesPage } from "@/pages/ResourcesPage";
 import { PublicMemberPage } from "@/components/PublicMemberCard";
 
+const AboutPage = lazy(() => import("@/pages/about/AboutPage"));
+
 // Only load the WebGL gallery and its slider when someone opens the gallery.
 const GalleryPage = lazy(() =>
   import("@/pages/GalleryPage").then(({ GalleryPage }) => ({ default: GalleryPage })),
@@ -46,6 +48,11 @@ function AppRoutes() {
   return (
     <div className="min-h-full w-full">
       <Routes>
+        <Route path="/about" element={
+          <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center bg-[#dfdfdd]">Loading About…</div>}>
+            <AboutPage />
+          </Suspense>
+        } />
         <Route path="/members/:memberId" element={<PublicMemberPage />} />
         <Route element={<RankedPages />}>
           <Route path="/" element={<HomePage />} />

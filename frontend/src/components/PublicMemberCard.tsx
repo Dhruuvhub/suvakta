@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
-import { Link2, Trophy, UserRound } from "lucide-react";
+import { Award, Check, Expand, Link2, Trophy } from "lucide-react";
+import { RankFrame } from "./RankFrame";
 import { Portal, useClubData, type Standing } from "./Portal";
 import { PhotoButton, PhotoDialog } from "./ProfilePhoto";
 import "./public-member.css";
@@ -59,33 +60,52 @@ function PublicMemberCard({ id }: { id: string }) {
   }
   if (!data) return <div role="status">{status}</div>;
   const earned = (Object.keys(awards) as (keyof typeof awards)[]).filter(key => data[key] > 0);
+  const name = data.name?.trim() || "Member";
+  const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   return (
     <article className="public-member">
-      <div className="member-identity">
-        {data.avatarUrl
-          ? <PhotoButton className="member-portrait" src={data.avatarUrl} />
-          : <span className="member-portrait"><UserRound aria-hidden size={26} /></span>}
-        <div>
-          <small>Suvakta</small>
-          <h2>{data.name || "Member"}</h2>
-          <div>{data.department || "Member"}</div>
-        </div>
+      <div className="member-cover">
+        <img src="/assets/mobile/logo.webp" alt="" width="26" height="26" />
+        Suvakta
       </div>
-      <div className="member-standing">
-        <Trophy size={17} aria-hidden />
-        {data.rank ? "Rank #" + data.rank : "Unranked"}
-        <strong>{data.totalPoints} points</strong>
+      <div className="member-identity">
+        <div className="member-photo">
+          <RankFrame rank={data.rank}>
+            {data.avatarUrl ? (
+              <PhotoButton className="member-portrait" src={data.avatarUrl} />
+            ) : (
+              <span className="member-portrait" aria-hidden>{initials}</span>
+            )}
+          </RankFrame>
+          {data.avatarUrl && <Expand className="member-enlarge" size={22} aria-hidden />}
+        </div>
+        <h2>{name}</h2>
+        {data.department && <div className="member-position">{data.department}</div>}
+        <div className="member-standing">
+          <Trophy size={15} aria-hidden />
+          {data.rank ? "Rank #" + data.rank : "Unranked"}
+        </div>
       </div>
       <dl className="member-results">
         <div><dt>MUNs attended</dt><dd>{data.munsAttended}</dd></div>
         <div><dt>Wins</dt><dd>{data.munsWon}</dd></div>
-        {earned.map(key => <div key={key}><dt>{awards[key]}</dt><dd>{data[key]}</dd></div>)}
+        <div><dt>Points</dt><dd>{data.totalPoints}</dd></div>
       </dl>
+      {earned.length > 0 && (
+        <dl className="member-awards" aria-label="Awards">
+          {earned.map(key => (
+            <div key={key}>
+              <dt><Award size={18} aria-hidden />{awards[key]}</dt>
+              <dd>{data[key]}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {copy === "manual" ? (
         <input aria-label="Public profile link" readOnly value={link} onFocus={event => event.target.select()} />
       ) : (
         <button type="button" className="member-copy" onClick={copyLink} aria-live="polite">
-          <Link2 size={17} aria-hidden />{copy === "copied" ? "Link copied" : "Copy profile link"}
+          {copy === "copied" ? <><Check size={17} aria-hidden />Link copied</> : <><Link2 size={17} aria-hidden />Copy profile link</>}
         </button>
       )}
     </article>

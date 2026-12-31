@@ -1,7 +1,8 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useLenis } from "lenis/react";
-import { Trophy, X } from "lucide-react";
+import { ArrowUpRight, Trophy, X } from "lucide-react";
+import { PublicMemberButton } from "./PublicMemberCard";
 import type { Standing } from "./Portal";
 import { PhotoButton } from "./ProfilePhoto";
 import ReflectiveCard from "./ui/ReflectiveCard";
@@ -98,6 +99,9 @@ export default function PodiumCard({ member, photo, onClose }: PodiumCardProps) 
               <div><dt>Wins</dt><dd>{member.munsWon}</dd></div>
               <div><dt>Total score</dt><dd>{member.totalPoints}</dd></div>
             </dl>
+            <PublicMemberButton id={member.id} className="podium-profile">
+              View public profile <ArrowUpRight size={16} aria-hidden />
+            </PublicMemberButton>
           </div>
         </ReflectiveCard>
       </div>
