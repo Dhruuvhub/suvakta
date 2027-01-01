@@ -1,4 +1,6 @@
 import { Router } from "express";
+import bcrypt from "bcrypt";
+import rateLimit from "express-rate-limit";
 import { isDeepStrictEqual } from "node:util";
 import type { Prisma } from "../../generated/prisma/client";
 import { prisma } from "../db";
@@ -283,6 +285,42 @@ router.get(["/me", "/admin/:id"], async (req, res) => {
   res
     .set("Cache-Control", "private, no-store")
     .json({ profile, pending, history });
+});
+
+// Keep password confirmation separate from profile patches and review history.
+const emailChangeLimit = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  keyGenerator: (req) => req.user!.userId,
+  skipSuccessfulRequests: true,
+  message: { error: "Too many attempts. Try again in 15 minutes." },
+});
+
+router.post("/me/email", requireAdmin, emailChangeLimit, async (req, res) => {
+  const { email, currentPassword, version } = req.body ?? {};
+  const address = parse({ email }).email;
+  check(typeof address === "string", "Enter a valid sign-in email.");
+  check(typeof currentPassword === "string" && currentPassword.length > 0,
+    "Enter your current password.");
+
+  const id = req.user!.userId;
+  const account = await prisma.user.findUnique({
+    where: { id, role: "admin" },
+    select: { email: true, passwordHash: true, updatedAt: true },
+  });
+  check(account?.passwordHash && await bcrypt.compare(currentPassword, account.passwordHash),
+    "Your current password is incorrect.", 403);
+  check(address !== account.email.toLowerCase(), "Enter a different sign-in email.");
+  const stale = "Your profile changed. Reload before editing.";
+  check(account.updatedAt.toISOString() === version, stale, 409);
+
+  // Recheck the account version after bcrypt without holding a database lock.
+  const result = await prisma.user.updateMany({
+    where: { id, role: "admin", updatedAt: account.updatedAt, sessionVersion: req.user!.sessionVersion ?? 0 },
+    data: { email: address },
+  });
+  check(result.count === 1, stale, 409);
+  res.json({ status: "saved" });
 });
 
 router.post(["/me", "/admin/:id"], async (req, res) => {

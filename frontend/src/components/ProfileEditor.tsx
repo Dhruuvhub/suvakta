@@ -83,7 +83,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               {profile.role === "member" && (
                 <div><PublicMemberButton id={profile.id} className="club-link">View public profile</PublicMemberButton></div>
               )}
-              {profile.role === "member" && !editing && !emailEdit && (
+              {(profile.role === "member" || (direct && !memberId)) && !editing && !emailEdit && (
                 <button
                   className="club-link"
                   disabled={photoBusy}
@@ -199,12 +199,14 @@ function EmailEditor({ initial, direct, url, cancel, finish }: {
   cancel: () => void;
   finish: (message: string) => void;
 }) {
+  const ownAdmin = direct && initial.role === "admin";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const email = String(new FormData(event.currentTarget).get("email")).trim().toLowerCase();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email")).trim().toLowerCase();
     if (email === initial.email.toLowerCase()) {
       setError("Enter a different sign-in email.");
       return;
@@ -212,6 +214,15 @@ function EmailEditor({ initial, direct, url, cancel, finish }: {
     setBusy(true);
     setError("");
     try {
+      if (ownAdmin) {
+        await api.post(url + "/email", {
+          version: initial.updatedAt,
+          email,
+          currentPassword: form.get("currentPassword"),
+        });
+        finish("Sign-in email updated. Use your new email and existing password next time.");
+        return;
+      }
       await api.post(url, { version: initial.updatedAt, changes: { email } });
       finish(direct
         ? "Sign-in email updated. The member can use the new address with their existing password."
@@ -225,14 +236,22 @@ function EmailEditor({ initial, direct, url, cancel, finish }: {
   return (
     <section className="club-panel">
       <h2>{direct ? "Change sign-in email" : "Request email change"}</h2>
-      <p>{direct
+      <p>{ownAdmin
+        ? "Confirm your current password to change your admin sign-in email immediately."
+        : direct
         ? "Verify the address with the member. Saving changes their login immediately."
         : "Keep signing in with your current address until an admin approves the change."}</p>
       <form onSubmit={submit}>
         <label>
           New sign-in email
-          <input autoFocus required type="email" name="email" maxLength={254} autoCapitalize="none" />
+          <input autoFocus required type="email" name="email" maxLength={254} autoCapitalize="none" autoComplete="off" />
         </label>
+        {ownAdmin && (
+          <label>
+            Current password
+            <input required type="password" name="currentPassword" autoComplete="current-password" />
+          </label>
+        )}
         {error && <p role="alert">{error}</p>}
         <div className="club-actions">
           <button className="club-primary" disabled={busy}>
