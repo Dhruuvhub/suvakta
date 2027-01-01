@@ -1,39 +1,14 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { useAppNavigate } from "@/hooks/useAppNavigate";
 import { NAV_LINKS } from "@/sections/Navbar/navLinks";
 import { GALLERY_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
 import { Eye } from "./Eye";
 import { Hero, Mark } from "./Hero";
 import { Highlights } from "./Highlights";
+import { SiteLink } from "./SiteLink";
 import { useAboutMotion } from "./useAboutMotion";
 import "./about.css";
-
-function SiteLink({ to, children }: { to: string; children: ReactNode }) {
-  const navigate = useAppNavigate();
-  return (
-    <Link
-      to={to}
-      onClick={(event) => {
-        if (
-          to.startsWith("/#") ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey ||
-          event.button !== 0
-        )
-          return;
-        event.preventDefault();
-        navigate(to);
-      }}
-    >
-      {children}
-    </Link>
-  );
-}
 
 function useDestinations() {
   const { user, isAuthenticated } = useAuth();

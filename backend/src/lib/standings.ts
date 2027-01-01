@@ -1,15 +1,28 @@
-export const scoring = { attendance: 10, winBonus: 20 } as const;
+export const scoring = {
+  bestDelegate: 10,
+  executiveBoard: 8,
+  highCommendation: 5,
+  specialMention: 3,
+  honourableMention: 2,
+  verbalMention: 1,
+} as const;
 
-type MunTotals = { munsAttended: number; munsWon: number };
+type MunTotals = Record<keyof typeof scoring, number>;
+export const awardKeys = Object.keys(scoring) as (keyof MunTotals)[];
+export const awardFields = {
+  bestDelegate: true,
+  executiveBoard: true,
+  highCommendation: true,
+  specialMention: true,
+  honourableMention: true,
+  verbalMention: true,
+} satisfies Record<keyof MunTotals, true>;
 
 export function rankMembers<T extends MunTotals>(members: readonly T[]) {
-  // Wins are included in attendance, so only the bonus is added for a win.
   const sorted = members
     .map((member) => ({
       ...member,
-      totalPoints:
-        member.munsAttended * scoring.attendance +
-        member.munsWon * scoring.winBonus,
+      totalPoints: awardKeys.reduce((sum, key) => sum + member[key] * scoring[key], 0),
     }))
     .sort((a, b) => b.totalPoints - a.totalPoints);
 

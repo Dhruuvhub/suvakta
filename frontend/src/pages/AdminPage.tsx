@@ -49,6 +49,48 @@ export function AdminPage() {
   );
 }
 
+function EventFields({ current }: { current?: EventInfo }) {
+  return (
+    <div className="club-grid">
+      <label>
+        Event name
+        <input
+          name="title"
+          required
+          maxLength={140}
+          placeholder="e.g. Winter MUN"
+          defaultValue={current?.title}
+        />
+      </label>
+      <label>
+        Type
+        <select name="kind" defaultValue={current?.kind}>
+          <option>Conference</option>
+          <option>Activity</option>
+        </select>
+      </label>
+      <label>
+        Date
+        <input
+          type="date"
+          required
+          name="date"
+          defaultValue={current?.date.slice(0, 10)}
+        />
+      </label>
+      <label>
+        Venue
+        <input
+          name="venue"
+          maxLength={140}
+          placeholder="Optional"
+          defaultValue={current?.venue ?? ""}
+        />
+      </label>
+    </div>
+  );
+}
+
 function AdminConsole() {
   const { data, status, refresh } = useClubData<Roster>(base, 30000);
   const photos = useMemberPhotos(data?.members);
@@ -67,6 +109,7 @@ function AdminConsole() {
     data?.members.reduce((total, m) => total + m.profileRequests.length, 0) ??
     0;
   const [selection, select] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState([0]);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -89,6 +132,7 @@ function AdminConsole() {
         .includes(search.trim().toLowerCase()),
     );
   function choose(id: string | null) {
+    setDrafts([0]);
     select(id);
     setSearch("");
     setError("");
@@ -99,15 +143,27 @@ function AdminConsole() {
     setBusy(true);
     setNotice("");
     setError("");
-    const details = Object.fromEntries(new FormData(e.currentTarget));
+    const form = new FormData(e.currentTarget);
+    const kinds = form.getAll("kind");
+    const dates = form.getAll("date");
+    const venues = form.getAll("venue");
+    const events = form.getAll("title").map((title, index) => ({
+      title,
+      kind: kinds[index],
+      date: dates[index],
+      venue: venues[index],
+    }));
     try {
       if (current) {
-        await api.put(base + "/events/" + current.id, details);
+        await api.put(base + "/events/" + current.id, events[0]);
+      } else if (events.length > 1) {
+        const created = await api.post<EventInfo[]>(base + "/events/batch", { events });
+        choose(created[0].id);
       } else {
-        const event = await api.post<EventInfo>(base + "/events", details);
+        const event = await api.post<EventInfo>(base + "/events", events[0]);
         choose(event.id);
       }
-      setNotice("Event saved.");
+      setNotice(events.length > 1 ? `${events.length} events created.` : "Event saved.");
       refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -245,46 +301,38 @@ function AdminConsole() {
                 </label>
               </div>
               <form key={current?.id ?? "new"} onSubmit={save}>
-                <div className="club-grid">
-                  <label>
-                    Event name
-                    <input
-                      name="title"
-                      required
-                      maxLength={140}
-                      placeholder="e.g. Winter MUN"
-                      defaultValue={current?.title}
-                    />
-                  </label>
-                  <label>
-                    Type
-                    <select name="kind" defaultValue={current?.kind}>
-                      <option>Conference</option>
-                      <option>Activity</option>
-                    </select>
-                  </label>
-                  <label>
-                    Date
-                    <input
-                      type="date"
-                      required
-                      name="date"
-                      defaultValue={current?.date.slice(0, 10)}
-                    />
-                  </label>
-                  <label>
-                    Venue
-                    <input
-                      name="venue"
-                      maxLength={140}
-                      placeholder="Optional"
-                      defaultValue={current?.venue ?? ""}
-                    />
-                  </label>
-                </div>
+                {current ? <EventFields current={current} /> : (
+                  <>
+                    <p>Events with future dates appear under Coming up on member dashboards.</p>
+                    {drafts.map((id, index) => (
+                      <fieldset className="club-event-draft" key={id} disabled={busy}>
+                        <legend>Event {index + 1}</legend>
+                        <EventFields />
+                        {drafts.length > 1 && (
+                          <button
+                            type="button"
+                            className="club-link club-delete"
+                            aria-label={`Remove event ${index + 1}`}
+                            onClick={() => setDrafts(drafts.filter((key) => key !== id))}
+                          >
+                            <Trash2 size={16} /> Remove
+                          </button>
+                        )}
+                      </fieldset>
+                    ))}
+                    <button
+                      type="button"
+                      className="club-link"
+                      disabled={busy || drafts.length >= 20}
+                      onClick={() => setDrafts([...drafts, Math.max(...drafts) + 1])}
+                    >
+                      <Plus size={16} /> Add another event
+                    </button>
+                  </>
+                )}
                 <div className="club-actions">
                   <button className="club-primary" disabled={busy}>
-                    {current ? "Save event" : "Create event"}
+                    {current ? "Save event" : drafts.length > 1 ? `Create ${drafts.length} events` : "Create event"}
                   </button>
                   {current && (
                     <button
@@ -347,8 +395,8 @@ function AdminConsole() {
             </div>
             {!resetsOnly && !requestsOnly && (
               <p>
-                Update MUNs attended and won in the member’s profile to change
-                their leaderboard score. Event points stay in activity history.
+                Approved Executive Board B and award counts determine each
+                member’s score. Event points stay in activity history.
               </p>
             )}
             {!members?.length && (

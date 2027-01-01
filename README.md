@@ -68,6 +68,11 @@ the Supabase SQL editor before deploying the portal.
 5. [`allow-multiple-profile-requests.sql`](backend/prisma/allow-multiple-profile-requests.sql)
    lets a member submit more than one profile change for review.
 6. [`homepage-message.sql`](backend/prisma/homepage-message.sql) stores the shared homepage message.
+7. [`mun-experience.sql`](backend/prisma/mun-experience.sql) adds delegation
+   progress, Executive Board B, Verbal Mention and conference positions.
+   Existing wins and Honourable Mention totals stay in place. Check older
+   profiles with members because the editor previously labelled wins as
+   Executive Board experience and grouped both types of mention together.
 
 Admins can change the text beside the sun under **My profile → Homepage message**.
 The next homepage visit uses the saved text in both the intro and the badge.
@@ -144,13 +149,15 @@ even during a pending review. **Use photo** and **Remove photo** save
 immediately. Only other profile changes require approval. Signed-in
 members can see the saved photo on the leaderboard.
 
-The leaderboard uses approved career totals from each member's profile.
-Include wins in the attendance count. Admin edits take effect on save.
-Member requests take effect on approval. Conference entries, calendar
-attendance and legacy delegations do not add points separately.
+Members can edit delegation counts and conference positions in **My profile →
+Request changes**. Progress bars show goals of four official and one unofficial
+delegation. Higher counts are saved in full. Admin edits take effect on save.
+Member requests take effect on approval. Enter award totals separately from
+conference descriptions to include them in the leaderboard.
 
 The `/dashboard` activity history and standings are read-only. At `/admin`,
-create a conference or activity, select the event, then save each member's
+use **New event → Add another event** to schedule up to 20 events together.
+Future events appear under **Coming up**. Select an event to save each member's
 attendance, optional award, placement and event points. Attendance opens on the
 event date in India. Clearing attendance removes the result. Deleting an
 event removes every result associated with it.
@@ -174,8 +181,10 @@ A protected page that displays all-time standings.
 - **Path:** `/leaderboard`
 - **Features:** 
   - Requires user authentication (Protected Route).
-  - Each MUN attended earns 10 points. A win adds a 20-point bonus, for
-    30 points in total for a winning appearance.
+  - Approved profile results earn points per occurrence. Best Delegate earns 10,
+    Executive Board B 8, High Commendation 5, Special Mention 3, Honourable
+    Mention 2 and Verbal Mention 1. Attendance, wins, event points and
+    delegation counts carry no additional points.
   - Equal positive scores share a rank. Members without points remain unranked.
 
 ## ✨ Features

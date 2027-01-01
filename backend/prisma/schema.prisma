@@ -36,6 +36,10 @@ model User {
   designation        String?   @default("Member")
   munsAttended       Int       @default(0)
   munsWon            Int       @default(0)
+  officialDelegations   Int    @default(0)
+  unofficialDelegations Int    @default(0)
+  executiveBoard        Int    @default(0)
+  verbalMention         Int    @default(0)
   bestDelegate       Int       @default(0)
   highCommendation   Int       @default(0)
   specialMention     Int       @default(0)
@@ -98,6 +102,7 @@ model MunConference {
   conference String
   committee  String?
   portfolio  String?
+  positionAcquired String?
   member     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, position])

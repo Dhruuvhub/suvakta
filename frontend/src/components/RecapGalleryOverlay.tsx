@@ -4,25 +4,7 @@ import { useLenis } from "lenis/react";
 import "./RecapGalleryOverlay.css";
 import { X } from "lucide-react";
 import FlexCarousel from "@/components/ui/FlexCarousel/FlexCarousel";
-import { GALLERY_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
-
-const captions = [
-  ["A full house", "Audience seated in the Miranda House auditorium"],
-  ["In the afternoon sun", "Members gathered against a sunlit brick wall"],
-  ["On campus", "Group portrait under the palms"],
-  ["Between sessions", "Black and white photo of members laughing in the auditorium"],
-  ["Taking the floor", "Speakers at the lectern beside the event backdrop"],
-  ["A moment of recognition", "A presentation on stage at Miranda House"],
-  ["From the front row", "A view across the auditorium from the front row"],
-  ["Voices that inspire", "Group photo in front of the Her Story banner"],
-  ["At the lectern", "Members sharing the microphone on stage"],
-];
-
-const photos = Array.from(new Set(GALLERY_IMAGES.map(image => image.src)), (src, index) => ({
-  src,
-  title: captions[index]?.[0] ?? "Samanjasya 2024",
-  alt: captions[index]?.[1] ?? `Recap photo ${index + 1}`,
-}));
+import { RECAP_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
 
 type RecapGalleryOverlayProps = {
   open: boolean;
@@ -68,7 +50,7 @@ export function RecapGalleryOverlay({ open, onClose }: RecapGalleryOverlayProps)
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
     >
       <FlexCarousel
-        items={photos}
+        items={RECAP_IMAGES}
         preset="liquid"
         intro="rise"
         cardHeight={cardHeight}

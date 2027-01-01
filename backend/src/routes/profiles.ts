@@ -6,6 +6,7 @@ import type { Prisma } from "../../generated/prisma/client";
 import { prisma } from "../db";
 import { requireAuth } from "../middleware/auth";
 import { requireAdmin } from "../middleware/admin";
+import { awardFields, awardKeys } from "../lib/standings";
 import {
   photoError,
   profileFields,
@@ -20,13 +21,12 @@ const router = Router();
 router.use(requireAuth);
 router.use("/admin", requireAdmin);
 
+const results = ["munsWon", ...awardKeys] as const;
 const counts = [
   "munsAttended",
-  "munsWon",
-  "bestDelegate",
-  "highCommendation",
-  "specialMention",
-  "honourableMention",
+  "officialDelegations",
+  "unofficialDelegations",
+  ...results,
 ] as const;
 const strings = [
   "name",
@@ -45,13 +45,12 @@ const selection = {
   designation: true,
   munsAttended: true,
   munsWon: true,
-  bestDelegate: true,
-  highCommendation: true,
-  specialMention: true,
-  honourableMention: true,
+  officialDelegations: true,
+  unofficialDelegations: true,
+  ...awardFields,
   conferences: {
     orderBy: { position: "asc" },
-    select: { conference: true, committee: true, portfolio: true },
+    select: { conference: true, committee: true, portfolio: true, positionAcquired: true },
   },
 } as const;
 type Profile = Prisma.UserGetPayload<{ select: typeof selection }>;
@@ -140,6 +139,7 @@ function parse(body: unknown): Changes {
           conference: row.conference.trim(),
           committee: optional(row.committee, 160),
           portfolio: optional(row.portfolio, 160),
+          positionAcquired: optional(row.positionAcquired, 160),
         };
       });
     } else throw new Problem(400, "Unsupported profile field.");
@@ -149,7 +149,7 @@ function parse(body: unknown): Changes {
 function validateTotals(current: Profile, patch: Changes) {
   const total = Number(patch.munsAttended ?? current.munsAttended);
   check(
-    counts.slice(1).every((key) => Number(patch[key] ?? current[key]) <= total),
+    results.every((key) => Number(patch[key] ?? current[key]) <= total),
     "Wins and each award count cannot exceed MUNs attended.",
   );
 }
@@ -428,8 +428,16 @@ router.put("/admin/requests/:id", async (req, res) => {
     );
     if (decision === "approved") {
       const changes = parse(request.changes);
+      // Older pending requests predate the optional position field.
+      const original = request.original as Prisma.JsonObject;
+      if (Array.isArray(original.conferences)) {
+        original.conferences = original.conferences.map((entry) => ({
+          positionAcquired: null,
+          ...(entry as Prisma.JsonObject),
+        }));
+      }
       check(
-        isDeepStrictEqual(snapshot(member, changes), request.original),
+        isDeepStrictEqual(snapshot(member, changes), original),
         "A requested field has changed since submission. Reject this request and ask for an updated one.",
         409,
       );

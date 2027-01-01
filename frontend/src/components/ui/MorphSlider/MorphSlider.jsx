@@ -100,17 +100,17 @@ mat2 rot(float a) {
   return mat2(c, -s, s, c);
 }
 
-vec2 coverUV(vec2 uv, vec2 res, vec2 img) {
+vec2 containUV(vec2 uv, vec2 res, vec2 img) {
   float rA = res.x / max(res.y, 1.0);
   float iA = img.x / max(img.y, 1.0);
-  vec2 s = vec2(1.0);
   float ratio = rA / max(iA, 0.0001);
-  if (ratio > 1.0) {
-    s.y = 1.0 / ratio;
-  } else {
-    s.x = ratio;
-  }
+  vec2 s = max(vec2(1.0), vec2(ratio, 1.0 / ratio));
   return (uv - 0.5) * s + 0.5;
+}
+
+vec3 framePhoto(vec3 color, vec2 coord) {
+  vec2 edge = abs(coord - 0.5);
+  return max(edge.x, edge.y) > 0.5 ? uOverlay : color;
 }
 
 void main() {
@@ -163,8 +163,8 @@ void main() {
     }
   }
 
-  vec2 sC = coverUV(uvC, uResolution, uCurrentSize);
-  vec2 sN = coverUV(uvN, uResolution, uNextSize);
+  vec2 sC = containUV(uvC, uResolution, uCurrentSize);
+  vec2 sN = containUV(uvN, uResolution, uNextSize);
 
   float ca = uReduce < 0.5 ? uAberration * env * 0.03 : 0.0;
 
@@ -179,7 +179,7 @@ void main() {
     texture2D(tNext, sN - vec2(ca, 0.0)).b
   );
 
-  vec3 col = mix(colC, colN, m);
+  vec3 col = mix(framePhoto(colC, sC), framePhoto(colN, sN), m);
 
   float vig = smoothstep(1.25, 0.25, length(uv - 0.5));
   col = mix(col, uOverlay, (1.0 - vig) * 0.28);
@@ -277,29 +277,30 @@ class MorphEngine {
     this.resizeObserver.observe(container);
     this.resize();
 
-    this.loadTextures();
+    this.requested = new Set();
+    this.loadNearby();
 
     this.boundLoop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.boundLoop);
   }
 
-  loadTextures() {
-    this.items.forEach((item, index) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = item.image;
-      img.onload = () => {
-        const texture = new Texture(this.gl, { generateMipmaps: false });
-        texture.image = img;
-        this.textures[index] = texture;
-        this.sizes[index] = [img.naturalWidth || 1, img.naturalHeight || 1];
-        if (index === this.current) {
-          this.program.uniforms.tCurrent.value = texture;
-          this.program.uniforms.uCurrentSize.value = this.sizes[index];
-        }
-      };
-      img.onerror = () => {};
-    });
+  loadNearby() {
+    for (const offset of [0, 1, -1]) this.loadTexture(this.wrap(this.current + offset));
+  }
+
+  loadTexture(index) {
+    if (this.requested.has(index)) return;
+    this.requested.add(index);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      // Keep the uniform references valid if a slide finishes loading mid-transition.
+      this.textures[index].image = img;
+      this.sizes[index][0] = img.naturalWidth;
+      this.sizes[index][1] = img.naturalHeight;
+    };
+    img.onerror = () => this.requested.delete(index);
+    img.src = this.items[index].image;
   }
 
   resize() {
@@ -334,6 +335,7 @@ class MorphEngine {
 
   prepareNext(dir) {
     const target = this.wrap(this.current + dir);
+    this.loadTexture(target);
     this.program.uniforms.tCurrent.value = this.textures[this.current];
     this.program.uniforms.uCurrentSize.value = this.sizes[this.current];
     this.program.uniforms.tNext.value = this.textures[target];
@@ -374,6 +376,7 @@ class MorphEngine {
 
   commit(target) {
     this.current = target;
+    this.loadNearby();
     this.program.uniforms.tCurrent.value = this.textures[target];
     this.program.uniforms.uCurrentSize.value = this.sizes[target];
     this.program.uniforms.uProgress.value = 0;
@@ -618,7 +621,7 @@ export default function MorphSlider({
         className="morph-slider-stage"
         role="group"
         aria-roledescription="carousel"
-        aria-label="Image morph slider"
+        aria-label={items[index]?.caption || 'Image morph slider'}
         tabIndex={0}
         onKeyDown={globalKeyboard ? undefined : onKeyDown}
       />
@@ -681,7 +684,7 @@ export default function MorphSlider({
               onClick={() => {
                 const engine = engineRef.current;
                 if (!engine || i === index) return;
-                engine.goTo(i > index ? 1 : -1);
+                engine.goTo(i - index);
               }}
             />
           ))}

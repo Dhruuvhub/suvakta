@@ -5,13 +5,7 @@ import { RankFrame } from "./RankFrame";
 import { Portal, useClubData, type Standing } from "./Portal";
 import { PhotoButton, PhotoDialog } from "./ProfilePhoto";
 import "./public-member.css";
-
-const awards = {
-  bestDelegate: "Best Delegate",
-  highCommendation: "High Commendation",
-  specialMention: "Special Mention",
-  honourableMention: "Honourable / Verbal Mention",
-};
+import { awards, awardKeys } from "@/lib/awards";
 
 type Member = Omit<Standing, "id" | "updatedAt"> &
   Record<keyof typeof awards, number> & { avatarUrl: string | null };
@@ -59,7 +53,7 @@ function PublicMemberCard({ id }: { id: string }) {
     }
   }
   if (!data) return <div role="status">{status}</div>;
-  const earned = (Object.keys(awards) as (keyof typeof awards)[]).filter(key => data[key] > 0);
+  const earned = awardKeys.filter(key => data[key] > 0);
   const name = data.name?.trim() || "Member";
   const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   return (

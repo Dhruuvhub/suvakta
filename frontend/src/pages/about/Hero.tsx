@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { Eye } from "./Eye";
+import { SiteLink } from "./SiteLink";
 
 export function Mark() {
   return (
@@ -74,11 +74,11 @@ function Title() {
 export function Hero() {
   return (
     <section className="sa-hero" aria-label="About Suvakta">
-      <Link className="sa-logo" to="/">
+      <SiteLink className="sa-logo" to="/">
         Suvakta
-      </Link>
+      </SiteLink>
       <nav className="sa-crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home ↱</Link>
+        <SiteLink to="/">Home ↱</SiteLink>
         <span aria-current="page">About us ↱</span>
       </nav>
       <div className="sa-band">

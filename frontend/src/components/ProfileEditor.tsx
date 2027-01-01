@@ -608,8 +608,8 @@ function Editor({
       <section className="club-panel">
         <h2>MUN experience &amp; achievements</h2>
         <p>
-          Count each MUN once, including those you won. Your approved attendance
-          and win totals determine your leaderboard score.
+          Count each MUN once, including conferences outside SUVAKTA. Only
+          approved Executive Board B and award counts earn leaderboard points.
         </p>
         <div className="club-grid review-counts">
           {(Object.keys(counts) as (keyof typeof counts)[]).map((k) => (
@@ -631,7 +631,8 @@ function Editor({
       <section className="club-panel">
         <h2>Conferences attended</h2>
         <p>
-          Add an entry for each committee and country or portfolio represented.
+          List each committee and portfolio. Record results in the totals above
+          for leaderboard points.
         </p>
         {rows.map((r, i) => (
           <fieldset className="review-conference" key={i}>
@@ -662,6 +663,15 @@ function Editor({
                 onChange={(e) => changeRow(i, "portfolio", e.target.value)}
               />
             </label>
+            <label>
+              Position Acquired
+              <input
+                maxLength={160}
+                value={r.positionAcquired ?? ""}
+                placeholder="e.g. Best Delegate"
+                onChange={(e) => changeRow(i, "positionAcquired", e.target.value)}
+              />
+            </label>
             <button
               type="button"
               className="club-link club-delete"
@@ -679,7 +689,7 @@ function Editor({
           onClick={() =>
             setRows([
               ...rows,
-              { conference: "", committee: null, portfolio: null },
+              { conference: "", committee: null, portfolio: null, positionAcquired: null },
             ])
           }
         >

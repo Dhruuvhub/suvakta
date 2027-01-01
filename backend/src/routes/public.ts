@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import { prisma } from "../db";
 import { registeredMember } from "../lib/club";
 import { rankings } from "./leaderboard";
+import { awardFields } from "../lib/standings";
 
 const router = Router();
 
@@ -12,8 +13,7 @@ router.get("/members/:id", async (req, res) => {
     where: { ...registeredMember, id: req.params.id },
     select: {
       name: true, department: true, avatarUrl: true,
-      bestDelegate: true, highCommendation: true,
-      specialMention: true, honourableMention: true,
+      ...awardFields,
     },
   });
   const standing = member && (await rankings()).find(row => row.id === req.params.id);

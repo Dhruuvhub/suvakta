@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { PhotoCropper, type Crop } from "./PhotoCropper";
-import { Camera, Crop as CropIcon } from "lucide-react";
+import { Camera, Crop as CropIcon, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { Avatar, Portal } from "./Portal";
 
@@ -38,6 +38,34 @@ const positions = [
 
 const photoLimit = 500_000;
 const photoError = `Choose a JPEG, PNG or WebP photo under ${photoLimit / 1000} KB.`;
+
+function SignupPassword({ confirm = false }: { confirm?: boolean }) {
+  const [visible, setVisible] = useState(false);
+  const name = confirm ? "confirmPassword" : "password";
+  return (
+    <div className="signup-password">
+      <label htmlFor={name}>{confirm ? "Confirm password" : "Password"}</label>
+      <span className="club-password">
+        <input
+          id={name}
+          name={name}
+          autoComplete="new-password"
+          type={visible ? "text" : "password"}
+          minLength={8}
+          required
+          placeholder={confirm ? undefined : "At least 8 characters"}
+        />
+        <button
+          type="button"
+          aria-label={`${visible ? "Hide" : "Show"} ${confirm ? "password confirmation" : "password"}`}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </span>
+    </div>
+  );
+}
 
 export function MemberForm() {
   const { signUp } = useAuth();
@@ -191,26 +219,8 @@ export function MemberForm() {
           </div>
 
           <div className="club-grid">
-            <label>
-              Password
-              <input
-                name="password"
-                autoComplete="new-password"
-                type="password"
-                minLength={8}
-                required
-                placeholder="At least 8 characters"
-              />
-            </label>
-            <label>
-              Confirm password
-              <input
-                name="confirmPassword"
-                autoComplete="new-password"
-                type="password"
-                required
-              />
-            </label>
+            <SignupPassword />
+            <SignupPassword confirm />
           </div>
           {error && <p role="alert">{error}</p>}
           <div className="club-actions">

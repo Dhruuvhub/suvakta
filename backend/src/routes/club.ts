@@ -178,6 +178,22 @@ function eventDetails(body: any) {
   };
 }
 
+router.post("/admin/events/batch", async (req, res) => {
+  const events = req.body?.events;
+  if (!Array.isArray(events) || !events.length || events.length > 20)
+    return void res.status(400).json({ error: "Create 1 to 20 events at a time." });
+  const data = events.map(eventDetails);
+  const invalid = data.indexOf(null);
+  if (invalid !== -1)
+    return void res.status(400).json({ error: `Check the name, venue, type and date for event ${invalid + 1}.` });
+
+  // Insert the whole schedule in one atomic write.
+  const created = await prisma.clubEvent.createManyAndReturn({
+    data: data.filter((event) => event !== null),
+  });
+  res.status(201).json(created);
+});
+
 router.post("/admin/events", async (req, res) => {
   const data = eventDetails(req.body);
   if (!data)

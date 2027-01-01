@@ -2,7 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db";
 import { requireAuth } from "../middleware/auth";
 import { registeredMember } from "../lib/club";
-import { rankMembers, scoring } from "../lib/standings";
+import { awardFields, rankMembers, scoring } from "../lib/standings";
 
 const router = Router();
 export async function rankings() {
@@ -17,6 +17,7 @@ export async function rankings() {
       updatedAt: true,
       munsAttended: true,
       munsWon: true,
+      ...awardFields,
     },
     orderBy: [{ name: "asc" }, { id: "asc" }],
   });

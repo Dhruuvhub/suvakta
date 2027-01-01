@@ -9,6 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ChevronRight, Trophy } from "lucide-react";
 import { PublicMemberButton } from "@/components/PublicMemberCard";
+import { awards, awardKeys } from "@/lib/awards";
 
 const loadPodiumCard = () => import("@/components/PodiumCard");
 const PodiumCard = lazy(loadPodiumCard);
@@ -23,7 +24,7 @@ export function LeaderboardPage() {
   const trigger = useRef<HTMLButtonElement | null>(null);
   const { data, status } = useClubData<{
     leaderboard: Standing[];
-    scoring: { attendance: number; winBonus: number };
+    scoring: Record<keyof typeof awards, number>;
   }>("/api/leaderboard", 20000);
   const photos = useMemberPhotos(data?.leaderboard);
   // Keep an open card in sync with the refreshed standings, including ties.
@@ -46,11 +47,17 @@ export function LeaderboardPage() {
       </div>
       <section className="club-panel">
         {data && (
-          <p>
-            Each MUN attended earns <strong>{data.scoring.attendance} points</strong>.
-            Each win adds <strong>{data.scoring.winBonus} bonus points</strong>.
-            Only approved profile totals count. Equal positive scores share a rank.
-          </p>
+          <>
+            <p>Only approved profile results count. Equal positive scores share a rank.</p>
+            <dl className="club-scoring">
+              {awardKeys.map((key) => (
+                <div key={key}>
+                  <dt>{awards[key]}</dt>
+                  <dd>{data.scoring[key]} {data.scoring[key] === 1 ? "pt" : "pts"}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
         )}
         {status}
         {data &&

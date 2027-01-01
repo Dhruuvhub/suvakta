@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import gsap from "gsap";
-import { GALLERY_IMAGES, TOTAL_IMAGES, IMG_COLS, IMG_ROWS } from "./galleryData";
+import { GALLERY_IMAGES, TOTAL_IMAGES, IMG_COLS } from "./galleryData";
 import type { GalleryImage } from "./galleryData";
 import { GalleryLightbox } from "./GalleryLightbox";
 import { GalleryWebGLRenderer } from "./GalleryWebGLRenderer";
@@ -24,8 +24,10 @@ interface TileData {
 function mod(n: number, m: number): number { return ((n % m) + m) % m; }
 
 function imageIndexFromVirtual(vc: number, vr: number): number {
-  return (mod(vc, IMG_COLS) + mod(vr, IMG_ROWS) * IMG_COLS) % TOTAL_IMAGES;
+  return mod(vc + vr * IMG_COLS, TOTAL_IMAGES);
 }
+
+const imageSrcs = GALLERY_IMAGES.map(img => img.thumbnail ?? img.src);
 
 function getResponsiveConfig(vw: number) {
   const isMobile = vw < 1024;
@@ -76,7 +78,6 @@ export function InfiniteGallery() {
   const [lightboxRect,  setLightboxRect]  = useState<DOMRect | null>(null);
   const lightboxIndexRef = useRef(0);
 
-  const imageSrcs = GALLERY_IMAGES.map(img => img.src);
 
   const tick = useCallback((_time: number, deltaMs: number) => {
     const container = containerRef.current;
@@ -172,7 +173,7 @@ export function InfiniteGallery() {
       renderer = new GalleryWebGLRenderer(canvas);
       rendererRef.current = renderer;
       const invalidate = () => { needsDraw.current = true; };
-      for (const img of GALLERY_IMAGES) renderer.loadTexture(img.src, invalidate);
+      for (const src of imageSrcs) renderer.loadTexture(src, invalidate);
     } catch (err) {
       console.error("[InfiniteGallery] WebGL init failed:", err);
       return;

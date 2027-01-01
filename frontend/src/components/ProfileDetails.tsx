@@ -3,14 +3,18 @@ import { Link } from "react-router-dom";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 import { useClubData, displayDate } from "./Portal";
 import "./profile-review.css";
+import { awards } from "@/lib/awards";
 
-export const counts = {
+const delegationGoals = { officialDelegations: 4, unofficialDelegations: 1 };
+const totals = {
   munsAttended: "MUNs attended",
-  munsWon: "Executive Board Experience",
-  bestDelegate: "Best Delegate",
-  highCommendation: "High Commendation",
-  specialMention: "Special Mention",
-  honourableMention: "Honourable / Verbal Mention",
+  munsWon: "MUNs won",
+  ...awards,
+};
+export const counts = {
+  officialDelegations: "Official delegations",
+  unofficialDelegations: "Unofficial delegations",
+  ...totals,
 };
 export const fields = {
   name: "Full name",
@@ -34,6 +38,7 @@ export type Entry = {
   conference: string;
   committee: string | null;
   portfolio: string | null;
+  positionAcquired: string | null;
 };
 export type Profile = AuthUser &
   Record<keyof typeof counts, number> & {
@@ -123,6 +128,7 @@ export function Conferences({ rows }: { rows: Entry[] }) {
           <strong>{row.conference}</strong>
           {row.committee && <p>Committee · {row.committee}</p>}
           {row.portfolio && <p>Country / portfolio · {row.portfolio}</p>}
+          {row.positionAcquired && <p>Position acquired · {row.positionAcquired}</p>}
         </li>
       ))}
     </ul>
@@ -134,10 +140,36 @@ export function Experience({ profile }: { profile: Profile }) {
     <section className="club-panel">
       <h2>MUN experience &amp; achievements</h2>
       <p>
-        Career totals across all conferences, including events outside Suvakta.
+        Career totals across all conferences, including events outside SUVAKTA.
       </p>
+      <div className="delegation-progress">
+        {(Object.keys(delegationGoals) as (keyof typeof delegationGoals)[]).map((key) => {
+          const count = profile[key];
+          const goal = delegationGoals[key];
+          return (
+            <div key={key}>
+              <div className="delegation-label">
+                <span>{counts[key]}</span>
+                <strong>{count} / {goal}</strong>
+              </div>
+              <div
+                className="delegation-track"
+                role="progressbar"
+                aria-label={counts[key]}
+                aria-valuenow={Math.min(count, goal)}
+                aria-valuemax={goal}
+                aria-valuetext={`${count} completed, goal ${goal}`}
+              >
+                {Array.from({ length: goal }, (_, i) => (
+                  <span key={i} className={i < count ? "filled" : ""} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
       <dl className="review-totals">
-        {(Object.keys(counts) as (keyof typeof counts)[]).map((key) => (
+        {(Object.keys(totals) as (keyof typeof totals)[]).map((key) => (
           <div key={key}>
             <dt>{counts[key]}</dt>
             <dd>{profile[key]}</dd>

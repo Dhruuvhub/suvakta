@@ -11,12 +11,12 @@ import {
 import { ArrowLeft } from "lucide-react";
 import ScrollMorphHero, { CoreTeamHeading } from "@/components/ui/scroll-morph-hero";
 import WheelCarousel from "@/components/ui/wheel-carousel";
-import { GALLERY_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
+import { RECAP_IMAGES } from "@/components/ui/InfiniteGallery/galleryData";
 
 // Temporary gallery photos until the Secretariat roster is supplied.
-const team = GALLERY_IMAGES.slice(0, 21).map(({ src }, i) => ({
-  image: src,
-  imageAlt: "Suvakta event",
+const team = Array.from({ length: 21 }, (_, i) => ({
+  image: RECAP_IMAGES[i % RECAP_IMAGES.length].src,
+  imageAlt: RECAP_IMAGES[i % RECAP_IMAGES.length].alt,
   label: "Secretariat " + String(i + 1).padStart(2, "0"),
 }));
 const photos = team.map((item) => item.image);

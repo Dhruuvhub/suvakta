@@ -140,7 +140,7 @@ export function GalleryLightbox({
           transition="melt"
           intensity={0.55}
           aberration={0.4}
-          drift={0.4}
+          drift={0}
           duration={0.6}
           showCaptions={false}
         />
