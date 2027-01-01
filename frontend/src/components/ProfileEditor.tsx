@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useHomepageMessage } from "@/hooks/useHomepageMessage";
-import { api } from "@/lib/api";
+import { api, setStoredToken } from "@/lib/api";
 import { Avatar, Portal, displayDate } from "./Portal";
 import { PhotoPicker } from "./MemberForm";
 import { PublicMemberButton } from "./PublicMemberCard";
@@ -34,12 +34,15 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
   const direct = user?.role === "admin";
   const [editing, edit] = useState<Profile | null>(null);
   const [emailEdit, setEmailEdit] = useState<Profile | null>(null);
+  const [passwordEdit, setPasswordEdit] = useState(false);
+  const showActions = !editing && !emailEdit && !passwordEdit;
   const [photoBusy, setPhotoBusy] = useState(false);
   const [notice, setNotice] = useState("");
   function finish(message: string) {
     setNotice(message);
     edit(null);
     setEmailEdit(null);
+    setPasswordEdit(false);
     refresh();
     window.scrollTo(0, 0);
   }
@@ -83,7 +86,7 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
               {profile.role === "member" && (
                 <div><PublicMemberButton id={profile.id} className="club-link">View public profile</PublicMemberButton></div>
               )}
-              {(profile.role === "member" || (direct && !memberId)) && !editing && !emailEdit && (
+              {(profile.role === "member" || (direct && !memberId)) && showActions && (
                 <button
                   className="club-link"
                   disabled={photoBusy}
@@ -96,9 +99,19 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
                   {direct ? "Change email" : "Request email change"}
                 </button>
               )}
+              {direct && !memberId && showActions && (
+                <div>
+                  <button type="button" className="club-link" onClick={() => {
+                    setNotice("");
+                    setPasswordEdit(true);
+                  }}>
+                    <KeyRound size={14} /> Change password
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-          {!editing && !emailEdit && (
+          {showActions && (
             <button
               type="button"
               disabled={photoBusy}
@@ -128,7 +141,9 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
             {notice}
           </p>
         )}
-        {emailEdit ? (
+        {passwordEdit ? (
+          <PasswordEditor cancel={() => setPasswordEdit(false)} finish={finish} />
+        ) : emailEdit ? (
           <EmailEditor
             initial={emailEdit}
             direct={direct}
@@ -189,6 +204,64 @@ function ProfilePanel({ memberId }: { memberId?: string }) {
         )}
       </div>
     </Portal>
+  );
+}
+
+function PasswordEditor({ cancel, finish }: {
+  cancel: () => void;
+  finish: (message: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    const currentPassword = form.get("currentPassword");
+    const newPassword = form.get("newPassword");
+    const confirmPassword = form.get("confirmPassword");
+    if (newPassword !== confirmPassword) {
+      setError("The new passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const { accessToken } = await api.post<{ accessToken: string }>("/api/auth/change-password", {
+        currentPassword, newPassword, confirmPassword,
+      });
+      setStoredToken(accessToken);
+      finish("Password changed. You’re still signed in here. Other devices will need to sign in again.");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="club-panel">
+      <h2>Change password</h2>
+      <p>Use at least 8 characters. Changing your password signs you out on other devices.</p>
+      <form onSubmit={submit}>
+        <label>
+          Current password
+          <input autoFocus required type="password" name="currentPassword" autoComplete="current-password" />
+        </label>
+        <label>
+          New password
+          <input required minLength={8} type="password" name="newPassword" autoComplete="new-password" />
+        </label>
+        <label>
+          Confirm new password
+          <input required minLength={8} type="password" name="confirmPassword" autoComplete="new-password" />
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <div className="club-actions">
+          <button className="club-primary" disabled={busy}>{busy ? "Saving…" : "Save password"}</button>
+          <button type="button" className="club-link" disabled={busy} onClick={cancel}>Cancel</button>
+        </div>
+      </form>
+    </section>
   );
 }
 

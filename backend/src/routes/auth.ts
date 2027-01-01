@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
+import rateLimit from "express-rate-limit";
 import { prisma } from "../db";
 import {
   generateAccessToken,
@@ -158,6 +159,49 @@ router.post("/signin", async (req: Request, res: Response) => {
     console.error("Signin error:", err);
     res.status(500).json({ error: "Internal server error." });
   }
+});
+
+const passwordChangeLimit = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 10,
+  keyGenerator: (req) => req.user!.userId,
+  skipSuccessfulRequests: true,
+  message: { error: "Too many attempts. Try again in 15 minutes." },
+});
+
+router.post("/change-password", requireAuth, requireAdmin, passwordChangeLimit, async (req, res) => {
+  const { currentPassword, newPassword, confirmPassword } = req.body ?? {};
+  if (typeof currentPassword !== "string" || !currentPassword)
+    return void res.status(400).json({ error: "Enter your current password." });
+  if (typeof newPassword !== "string" || !newPassword.trim() ||
+      newPassword.length < 8 || Buffer.byteLength(newPassword) > 72)
+    return void res.status(400).json({ error: "Use at least 8 characters and at most 72 bytes." });
+  if (newPassword !== confirmPassword)
+    return void res.status(400).json({ error: "The new passwords do not match." });
+
+  const id = req.user!.userId;
+  const sessionVersion = req.user!.sessionVersion ?? 0;
+  const account = await prisma.user.findUnique({
+    where: { id, role: "admin", sessionVersion },
+    select: { email: true, passwordHash: true, updatedAt: true },
+  });
+  if (!account?.passwordHash || !(await bcrypt.compare(currentPassword, account.passwordHash)))
+    return void res.status(403).json({ error: "Your current password is incorrect." });
+  if (await bcrypt.compare(newPassword, account.passwordHash))
+    return void res.status(400).json({ error: "Choose a different password." });
+
+  // Replace the hash and invalidate prior sessions in the same conditional write.
+  const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  const saved = await prisma.user.updateMany({
+    where: { id, role: "admin", sessionVersion, updatedAt: account.updatedAt },
+    data: { passwordHash, sessionVersion: { increment: 1 } },
+  });
+  if (saved.count !== 1)
+    return void res.status(409).json({ error: "Your account changed. Reload and try again." });
+
+  const payload = { userId: id, email: account.email, sessionVersion: sessionVersion + 1 };
+  setRefreshCookie(res, generateRefreshToken(payload));
+  res.set("Cache-Control", "no-store").json({ accessToken: generateAccessToken(payload) });
 });
 
 // ---------- POST /api/auth/refresh ----------
